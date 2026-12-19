@@ -122,6 +122,11 @@ def build():
     if site["adsense"]["enabled"]:
         ads_head = ('<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'
                     f'?client={site["adsense"]["client"]}" crossorigin="anonymous"></script>')
+    if site.get("analytics"):  # Google Analytics 4 measurement id, e.g. "G-XXXX"
+        ga = site["analytics"]
+        ads_head += (f'<script async src="https://www.googletagmanager.com/gtag/js?id={ga}"></script>'
+                     '<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}'
+                     f"gtag('js',new Date());gtag('config','{ga}');</script>")
 
     # Links to every state's car stamp duty page ("state" in the header), for {{duty_states}}.
     states = sorted((p for p in pages if "state" in p["meta"]), key=lambda p: p["meta"]["order"])
