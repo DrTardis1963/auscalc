@@ -398,6 +398,58 @@
       low: round2(fee + q.tif + q.ctp[0]), high: round2(fee + q.tif + q.ctp[1]) };
   }
 
+  // ---- QLD transfer (stamp) duty on property --------------------------------
+  // Queensland Revenue Office, transfer duty rates (updated 25 June 2026) and home concession
+  // rates (updated 31 July 2026). Each band: [from, base, rate per $100 or part of $100 over `from`].
+  var QLD_TRANSFER = {
+    general: [[1000000, 38025, 5.75], [540000, 17325, 4.5], [75000, 1050, 3.5], [5000, 0, 1.5], [0, 0, 0]],
+    home: [[1000000, 30850, 5.75], [540000, 10150, 4.5], [350000, 3500, 3.5], [0, 0, 1]],
+    // First home concession (contracts from 9 June 2024): deducted from the home concession duty.
+    // $17,350 below $710,000, then $1,735 less for each $10,000 step, nil from $800,000.
+    firstFull: 17350, firstStep: 1735, firstFrom: 700000, firstTo: 800000,
+    afad: 0.08  // additional foreign acquirer duty, on residential land
+  };
+
+  function qldBands(bands, v) {
+    for (var i = 0; i < bands.length; i++) {
+      var b = bands[i];
+      if (v > b[0] || b[0] === 0) {
+        var lots = Math.ceil(Math.max(0, v - b[0]) / 100 - 1e-9);
+        return { duty: round2(b[1] + lots * b[2]), from: b[0], base: b[1], rate: b[2], lots: lots };
+      }
+    }
+  }
+
+  function qldFirstHomeDeduction(v) {
+    var q = QLD_TRANSFER;
+    if (v >= q.firstTo) return 0;
+    if (v < q.firstFrom + 10000) return q.firstFull;
+    return q.firstFull - q.firstStep * Math.floor((v - q.firstFrom) / 10000);
+  }
+
+  // use: "investment" | "home" | "first" (established first home) | "firstNew" | "firstLand".
+  // A foreign buyer gets no concession (transactions from 1 August 2026) and pays AFAD on top.
+  function qldTransferDuty(value, opts) {
+    var o = opts || {}, v = Math.max(0, value || 0);
+    var use = o.foreign ? "investment" : (o.use || "investment");
+    var general = qldBands(QLD_TRANSFER.general, v);
+    var r = { value: v, use: use, general: general.duty, deduction: 0, bands: general };
+    if (use === "investment") r.duty = general.duty;
+    else if (use === "firstNew" || use === "firstLand") { r.duty = 0; r.bands = null; }
+    else {
+      var h = qldBands(QLD_TRANSFER.home, v);
+      r.bands = h;
+      r.homeDuty = h.duty;
+      if (use === "first") r.deduction = Math.min(h.duty, qldFirstHomeDeduction(v));
+      r.duty = round2(h.duty - r.deduction);
+    }
+    r.saving = round2(r.general - r.duty);
+    r.afad = o.foreign ? round2(v * QLD_TRANSFER.afad) : 0;
+    r.total = round2(r.duty + r.afad);
+    r.effectiveRate = v ? r.total / v : 0;
+    return r;
+  }
+
   // ---- Drive-away price for a new car --------------------------------------
   // o: { state, price, options, delivery, dutyOnDelivery, dutyOpts, rego (12 months incl. CTP), other }
   function driveaway(o) {
@@ -410,6 +462,7 @@
   var api = {
     RATES: RATES, SOLAR_YIELD: SOLAR_YIELD, CAR_DUTY: CAR_DUTY, carDuty: carDuty,
     REGO: REGO, qldDutiableValue: qldDutiableValue, qldDuty: qldDuty, qldRego: qldRego, driveaway: driveaway,
+    QLD_TRANSFER: QLD_TRANSFER, qldTransferDuty: qldTransferDuty, qldFirstHomeDeduction: qldFirstHomeDeduction,
     incomeTax: incomeTax, lito: lito, medicareLevy: medicareLevy, payAfterTax: payAfterTax,
     marginalRate: marginalRate, gst: gst, repayment: repayment, mortgage: mortgage,
     superGuarantee: superGuarantee, salaryConvert: salaryConvert, casualToPermanent: casualToPermanent,

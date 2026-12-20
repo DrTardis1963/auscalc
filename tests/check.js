@@ -252,5 +252,49 @@ eq("da gov sa", 1740 + 705, 2445);
 eq("da gov vic", 1890 + 958.80, 2848.80);
 eq("da duty on delivery", C.driveaway({ state: "QLD", price: 45000, delivery: 2000, dutyOnDelivery: true, dutyOpts: { engine: "c4" } }).dutiable, 47000);
 
+// QLD transfer duty page (Queensland Revenue Office rates and its own published figures)
+const td = (v, use, foreign) => C.qldTransferDuty(v, { use, foreign });
+eq("td qro example 850k investment", td(850000, "investment").duty, 31275);
+eq("td 5k nil", td(5000).duty, 0);
+eq("td 60k", td(60000).duty, 825);
+eq("td 75k", td(75000).duty, 1050);
+eq("td 540k", td(540000).duty, 17325);
+eq("td 1m", td(1000000).duty, 38025);
+eq("td 1.2m", td(1200000).duty, 49525);
+eq("td part of $100", td(500050).duty, 15928.5);
+eq("td home 350k", td(350000, "home").duty, 3500);
+eq("td home 500k", td(500000, "home").duty, 8750);
+eq("td home 600k", td(600000, "home").duty, 12850);
+eq("td home 1.2m", td(1200000, "home").duty, 42350);
+eq("td home saving max (qro $7,175)", td(500000, "home").saving, 7175);
+eq("td home saving 1.2m", td(1200000, "home").saving, 7175);
+eq("td first 650k", td(650000, "first").duty, 0);
+eq("td first 700k", td(700000, "first").duty, 0);
+eq("td first saving max (qro $24,525)", td(700000, "first").saving, 24525);
+eq("td first 705k", td(705000, "first").duty, 225);
+eq("td first 750k", td(750000, "first").duty, 10925);
+eq("td first 780k", td(780000, "first").duty, 17480);
+eq("td first deduction 780k (qro table)", C.qldFirstHomeDeduction(780000), 3470);
+eq("td first deduction 710k (qro table)", C.qldFirstHomeDeduction(710000), 15615);
+eq("td first deduction 799,999.99", C.qldFirstHomeDeduction(799999.99), 1735);
+eq("td first 800k = home", td(800000, "first").duty, td(800000, "home").duty);
+eq("td first 800k", td(800000, "first").duty, 21850);
+eq("td general 750k", td(750000).duty, 26775);
+eq("td first new 1.5m", td(1500000, "firstNew").duty, 0);
+eq("td first new saving 900k", td(900000, "firstNew").saving, 33525);
+eq("td first land 400k", td(400000, "firstLand").duty, 0);
+eq("td foreign 850k afad", td(850000, "home", true).afad, 68000);
+eq("td foreign 850k total (no concession)", td(850000, "home", true).total, 99275);
+eq("td home 900k", td(900000, "home").duty, 26350);
+eq("td general 900k", td(900000).duty, 33525);
+eq("td general 500k", td(500000).duty, 15925);
+eq("td general 600k (faq)", td(600000).duty, 20025);
+eq("td first 600k (faq)", td(600000, "first").duty, 0);
+eq("td home rate 650k", td(650000, "home").duty, 15100);
+eq("td home rate 750k", td(750000, "home").duty, 19600);
+[[710000, 2185], [720000, 4370], [730000, 6555], [740000, 8740], [750000, 10925],
+ [760000, 13110], [770000, 15295], [780000, 17480], [790000, 19665], [800000, 21850]]
+  .forEach(([v, want]) => eq(`td first step ${v}`, td(v, "first").duty, want));
+
 if (fails) { console.log(`${fails} check(s) failed`); process.exit(1); }
 console.log("All formula checks passed");

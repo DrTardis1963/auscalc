@@ -40,6 +40,10 @@ py -m http.server 8064 --directory dist
    new rates on 1 February 2027 (the calculator offers both until then; afterwards drop the 2025
    table); the NT EV concession ends 30 June 2027 unless extended.
 
+4. QLD property transfer duty (`QLD_TRANSFER`, page `transfer-duty-qld.html`): re-read the QRO
+   transfer duty rates and home concession rates pages named in its sources line, and QRO's
+   announcements for concession changes. `tests/check.js` holds QRO's own worked figures.
+
 ## Going live
 
 1. DNS at Namecheap (primemoverindustries.com): add a CNAME record `calc` -> `drtardis1963.github.io`.
