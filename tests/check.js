@@ -4,10 +4,34 @@
 const C = require("../src/assets/formulas.js");
 
 let fails = 0;
+function ok_(label, cond) { if (!cond) { fails++; console.log(`FAIL ${label}`); } }
 function eq(label, got, want, tol = 0.01) {
   const ok = Math.abs(got - want) <= tol;
   if (!ok) { fails++; console.log(`FAIL ${label}: got ${got}, want ${want}`); }
 }
+
+// nsw transfer duty page (Revenue NSW 2026-27 worked examples and band edges)
+const nsw = (v, o) => C.nswTransferDuty(v, o);
+eq("nsw 1.35m (revenue nsw example)", nsw(1350000).duty, 55537);
+eq("nsw 4m premium (revenue nsw example)", nsw(4000000).duty, 203237);
+eq("nsw 450k (revenue nsw example)", nsw(450000).duty, 14437);
+eq("nsw 4m commercial (no premium)", nsw(4000000, { kind: "other" }).duty, 52237 + (4000000 - 1290000) * 0.055);
+eq("nsw 18k", nsw(18000).duty, 225); eq("nsw 38k", nsw(38000).duty, 525);
+eq("nsw 103k", nsw(103000).duty, 1662.5); eq("nsw 387k", nsw(387000).duty, 11602);
+eq("nsw 1.29m", nsw(1290000).duty, 52237); eq("nsw 3.87m", nsw(3870000).duty, 194137);
+eq("nsw minimum", nsw(1000).duty, 20); eq("nsw zero", nsw(0).duty, 0);
+eq("nsw 750k", nsw(750000).duty, 27937);
+eq("nsw 750k first home", nsw(750000, { first: true }).duty, 0);
+eq("nsw 750k first home saving", nsw(750000, { first: true }).saving, 27937);
+eq("nsw 800k first home exempt", nsw(800000, { first: true }).duty, 0);
+ok_("nsw 900k first home concession flag", nsw(900000, { first: true }).firstHome === "concession");
+eq("nsw 1m first home pays full", nsw(1000000, { first: true }).duty, 39187);
+eq("nsw 1.2m", nsw(1200000).duty, 48187);
+eq("nsw 900k foreign page figures", nsw(900000, { foreign: true }).duty, 34687);
+eq("nsw land 340k first", nsw(340000, { kind: "land", first: true }).duty, 0);
+ok_("nsw land 400k first concession", nsw(400000, { kind: "land", first: true }).firstHome === "concession");
+eq("nsw 900k foreign total", nsw(900000, { foreign: true }).total, 11602 + 513000 * 0.045 + 81000);
+eq("nsw commercial foreign no fsd", nsw(900000, { kind: "other", foreign: true }).fsd, 0);
 
 // Income tax brackets (ATO 2026-27)
 eq("tax 18200", C.incomeTax(18200), 0);

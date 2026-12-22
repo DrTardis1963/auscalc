@@ -450,6 +450,50 @@
     return r;
   }
 
+  // ---- NSW transfer duty (Revenue NSW, 2026-27 thresholds) -----------------
+  // [from, base, $ per $100 over `from`]. Duty is worked on the exact amount over the
+  // threshold (Revenue NSW's own worked examples), minimum $20.
+  var NSW_TRANSFER = {
+    year: "2026-27",
+    general: [[1290000, 52237, 5.5], [387000, 11602, 4.5], [103000, 1662, 3.5], [38000, 525, 1.75], [18000, 225, 1.5], [0, 0, 1.25]],
+    premium: [3870000, 194137, 7.0],   // residential property only
+    minimum: 20,
+    fsd: 0.09,                         // foreign purchaser surcharge duty, residential land
+    // First Home Buyers Assistance Scheme: nil up to the exemption limit, a concessional
+    // rate above it and below the cap, full duty from the cap.
+    firstHome: { exempt: 800000, cap: 1000000 },
+    firstLand: { exempt: 350000, cap: 450000 }
+  };
+
+  function nswBands(v, residential) {
+    var t = NSW_TRANSFER, b = (residential && v > t.premium[0]) ? t.premium : null;
+    if (!b) for (var i = 0; i < t.general.length; i++) if (v > t.general[i][0] || t.general[i][0] === 0) { b = t.general[i]; break; }
+    var duty = b[1] + (v - b[0]) * b[2] / 100;
+    if (v > 0) duty = Math.max(t.minimum, duty);
+    return { duty: round2(duty), from: b[0], base: b[1], rate: b[2], premium: b === t.premium };
+  }
+
+  // kind: "home" | "land" (vacant residential land) | "other" (not residential).
+  // first: first home buyer (home or land only). foreign: adds the surcharge on residential land.
+  function nswTransferDuty(value, opts) {
+    var o = opts || {}, v = Math.max(0, value || 0), kind = o.kind || "home";
+    var residential = kind !== "other";
+    var g = nswBands(v, residential);
+    var r = { value: v, general: g.duty, bands: g, duty: g.duty, firstHome: "none" };
+    if (o.first && residential) {
+      var lim = kind === "land" ? NSW_TRANSFER.firstLand : NSW_TRANSFER.firstHome;
+      if (v <= lim.exempt) { r.duty = 0; r.firstHome = "exempt"; }
+      else if (v < lim.cap) r.firstHome = "concession";   // reduced rate: see Revenue NSW
+      else r.firstHome = "over";
+      r.limits = lim;
+    }
+    r.saving = round2(r.general - r.duty);
+    r.fsd = o.foreign && residential ? round2(v * NSW_TRANSFER.fsd) : 0;
+    r.total = round2(r.duty + r.fsd);
+    r.effectiveRate = v ? r.total / v : 0;
+    return r;
+  }
+
   // ---- Drive-away price for a new car --------------------------------------
   // o: { state, price, options, delivery, dutyOnDelivery, dutyOpts, rego (12 months incl. CTP), other }
   function driveaway(o) {
@@ -463,6 +507,7 @@
     RATES: RATES, SOLAR_YIELD: SOLAR_YIELD, CAR_DUTY: CAR_DUTY, carDuty: carDuty,
     REGO: REGO, qldDutiableValue: qldDutiableValue, qldDuty: qldDuty, qldRego: qldRego, driveaway: driveaway,
     QLD_TRANSFER: QLD_TRANSFER, qldTransferDuty: qldTransferDuty, qldFirstHomeDeduction: qldFirstHomeDeduction,
+    NSW_TRANSFER: NSW_TRANSFER, nswTransferDuty: nswTransferDuty,
     incomeTax: incomeTax, lito: lito, medicareLevy: medicareLevy, payAfterTax: payAfterTax,
     marginalRate: marginalRate, gst: gst, repayment: repayment, mortgage: mortgage,
     superGuarantee: superGuarantee, salaryConvert: salaryConvert, casualToPermanent: casualToPermanent,
