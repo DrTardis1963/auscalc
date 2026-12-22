@@ -398,6 +398,49 @@
       low: round2(fee + q.tif + q.ctp[0]), high: round2(fee + q.tif + q.ctp[1]) };
   }
 
+  // ---- VIC land transfer duty (State Revenue Office Victoria) ---------------
+  // General rates for contracts from 1 July 2021. [from, base, rate on the excess];
+  // the $960,000-$2,000,000 band is 5.5% of the WHOLE value (wholeRate).
+  var VIC_TRANSFER = {
+    general: [[2000000, 110000, 0.065], [960000, 0, 0, 0.055], [130000, 2870, 0.06], [25000, 350, 0.024], [0, 0, 0.014]],
+    // Principal place of residence concession, dutiable value up to $550,000.
+    ppr: [[440000, 18370, 0.06], [130000, 2870, 0.05], [25000, 350, 0.024], [0, 0, 0.014]],
+    pprLimit: 550000,
+    firstHome: { exempt: 600000, cap: 750000 },
+    fpad: 0.08   // foreign purchaser additional duty, residential property
+  };
+
+  function vicBands(bands, v) {
+    for (var i = 0; i < bands.length; i++) {
+      var b = bands[i];
+      if (v > b[0] || b[0] === 0) {
+        var duty = b[3] ? v * b[3] : b[1] + (v - b[0]) * b[2];
+        return { duty: round2(duty), from: b[0], base: b[1], rate: b[2], wholeRate: b[3] || 0 };
+      }
+    }
+  }
+
+  // use: "investment" | "home" (to live in) | "first" (first home to live in).
+  function vicTransferDuty(value, opts) {
+    var o = opts || {}, v = Math.max(0, value || 0), use = o.use || "investment";
+    var g = vicBands(VIC_TRANSFER.general, v);
+    var r = { value: v, use: use, general: g.duty, bands: g, duty: g.duty, rateUsed: "general", firstHome: "none" };
+    if (use !== "investment" && v <= VIC_TRANSFER.pprLimit) {
+      r.bands = vicBands(VIC_TRANSFER.ppr, v); r.duty = r.bands.duty; r.rateUsed = "ppr";
+    }
+    if (use === "first") {
+      var f = VIC_TRANSFER.firstHome;
+      if (v <= f.exempt) { r.duty = 0; r.firstHome = "exempt"; r.rateUsed = "first"; }
+      else if (v < f.cap) r.firstHome = "concession";   // reduced amount: see the SRO calculator
+      else r.firstHome = "over";
+    }
+    r.saving = round2(r.general - r.duty);
+    r.fpad = o.foreign ? round2(v * VIC_TRANSFER.fpad) : 0;
+    r.total = round2(r.duty + r.fpad);
+    r.effectiveRate = v ? r.total / v : 0;
+    return r;
+  }
+
   // ---- QLD transfer (stamp) duty on property --------------------------------
   // Queensland Revenue Office, transfer duty rates (updated 25 June 2026) and home concession
   // rates (updated 31 July 2026). Each band: [from, base, rate per $100 or part of $100 over `from`].
@@ -461,6 +504,7 @@
 
   var api = {
     RATES: RATES, SOLAR_YIELD: SOLAR_YIELD, CAR_DUTY: CAR_DUTY, carDuty: carDuty,
+    VIC_TRANSFER: VIC_TRANSFER, vicTransferDuty: vicTransferDuty,
     REGO: REGO, qldDutiableValue: qldDutiableValue, qldDuty: qldDuty, qldRego: qldRego, driveaway: driveaway,
     QLD_TRANSFER: QLD_TRANSFER, qldTransferDuty: qldTransferDuty, qldFirstHomeDeduction: qldFirstHomeDeduction,
     incomeTax: incomeTax, lito: lito, medicareLevy: medicareLevy, payAfterTax: payAfterTax,

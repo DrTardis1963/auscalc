@@ -37,6 +37,28 @@ eq("pay 35k net", p.net, 32481.1); eq("pay 35k medicare", p.medicare, 698.9);
 eq("pay 35k avg", Math.round(p.effectiveRate * 1000) / 1000, 0.072, 0.001);
 eq("pay 18000 net", C.payAfterTax(18000).net, 18000);
 
+// vic land transfer duty page (SRO general and principal place of residence rates)
+const vic = (v, o) => C.vicTransferDuty(v, o);
+eq("vic 25k", vic(25000).duty, 350); eq("vic 130k", vic(130000).duty, 2870);
+eq("vic 500k general", vic(500000).duty, 25070);
+eq("vic 500k home (ppr)", vic(500000, { use: "home" }).duty, 21970);
+eq("vic 440k ppr edge", vic(440000, { use: "home" }).duty, 18370);
+eq("vic 550k ppr", vic(550000, { use: "home" }).duty, 24970);
+eq("vic 550k general", vic(550000).duty, 28070);
+eq("vic 551k home gets general", vic(551000, { use: "home" }).duty, 2870 + 421000 * 0.06);
+eq("vic 800k", vic(800000).duty, 43070);
+eq("vic 960k", vic(960000).duty, 52670);
+eq("vic 1.2m (5.5% of whole)", vic(1200000).duty, 66000);
+eq("vic 2m", vic(2000000).duty, 110000);
+eq("vic 2.5m", vic(2500000).duty, 142500);
+eq("vic 550k first home", vic(550000, { use: "first" }).duty, 0);
+eq("vic 600k first home", vic(600000, { use: "first" }).duty, 0);
+eq("vic 600k first home saving", vic(600000, { use: "first" }).saving, 31070);
+eq("vic 700k first home flagged", vic(700000, { use: "first" }).firstHome === "concession" ? 1 : 0, 1);
+eq("vic 750k first home full", vic(750000, { use: "first" }).duty, 40070);
+eq("vic 800k foreign", vic(800000, { foreign: true }).total, 43070 + 64000);
+eq("vic 10k", vic(10000).duty, 140);
+
 // gst page
 eq("gst add", C.gst(250, "add").incGst, 275);
 eq("gst remove", C.gst(99, "remove").gst, 9);
