@@ -133,6 +133,11 @@ def build():
     duty_states = '<ul class="chips">' + "".join(
         f'<li><a href="/{p["slug"]}/">{html.escape(p["meta"]["state"])}</a></li>' for p in states) + "</ul>"
 
+    # Links to every state's property stamp duty page ("propState" in the header), for {{property_states}}.
+    prop = sorted((p for p in pages if "propState" in p["meta"]), key=lambda p: p["meta"]["order"])
+    property_states = '<ul class="chips">' + "".join(
+        f'<li><a href="/{p["slug"]}/">{html.escape(p["meta"]["propState"])}</a></li>' for p in prop) + "</ul>"
+
     by_slug = {p["slug"]: p for p in pages}
     for p in pages:
         meta = p["meta"]
@@ -159,6 +164,7 @@ def build():
         body = (p["body"].replace('<div class="calc-card">', '<div class="calc-card" data-nosnippet>')
                 .replace("{{calc_list}}", grid)
                 .replace("{{duty_states}}", duty_states)
+                .replace("{{property_states}}", property_states)
                 .replace("{{ad}}", ad_slot(site))
                 .replace("{{contact}}", site["contact"])
                 .replace("{{site_name}}", site["name"]))

@@ -703,6 +703,39 @@
     return r;
   }
 
+  // ---- Property stamp duty in every state, for the hub page ------------------
+  // buyer: "investment" | "home" (to live in, owned a home before) | "first" (first home buyer,
+  // established home) | "firstNew" (first home buyer, new home or off the plan).
+  // Each row: { state, duty, upTo (true where the state's reduced amount isn't computed here and
+  // duty is the most you'd pay), note }.
+  function propertyDutyAllStates(value, buyer) {
+    var v = Math.max(0, value || 0), b = buyer || "investment", first = b === "first" || b === "firstNew";
+    var rows = [], r;
+    r = nswTransferDuty(v, { kind: "home", first: first });
+    rows.push({ state: "NSW", duty: r.duty, upTo: r.firstHome === "concession",
+      note: r.firstHome === "exempt" ? "first home exemption" : r.firstHome === "concession" ? "first home concession applies" : "" });
+    r = vicTransferDuty(v, { use: b === "investment" ? "investment" : first ? "first" : "home" });
+    rows.push({ state: "VIC", duty: r.duty, upTo: r.firstHome === "concession",
+      note: r.firstHome === "exempt" ? "first home exemption" : r.firstHome === "concession" ? "first home concession applies"
+        : r.rateUsed === "ppr" ? "home (PPR) rate" : "" });
+    r = qldTransferDuty(v, { use: b === "firstNew" ? "firstNew" : b });
+    rows.push({ state: "QLD", duty: r.duty, upTo: false,
+      note: b === "firstNew" ? "new first home: no duty" : b === "first" ? "first home concession" : b === "home" ? "home concession" : "" });
+    r = waTransferDuty(v, { use: first ? "first" : b });
+    rows.push({ state: "WA", duty: r.duty, upTo: false, note: first && r.duty < r.general ? "first home rate" : "" });
+    r = saStampDuty(v, { use: b === "firstNew" ? "firstNew" : b === "first" ? "firstEstablished" : b });
+    rows.push({ state: "SA", duty: r.duty, upTo: false, note: r.relief ? "new first home: no duty" : "" });
+    r = tasTransferDuty(v);
+    rows.push({ state: "TAS", duty: r.duty, upTo: false, note: "" });
+    r = ntStampDuty(v);
+    rows.push({ state: "NT", duty: r.duty, upTo: false,
+      note: b === "firstNew" ? "nil if it's a house and land package from a builder" : "" });
+    r = actStampDuty(v, { owner: b !== "investment", hbcs: first });
+    rows.push({ state: "ACT", duty: r.duty, upTo: false,
+      note: r.concession ? "Home Buyer Concession: no duty" : b === "home" ? "owner-occupier rate" : "" });
+    return rows;
+  }
+
   // ---- Drive-away price for a new car --------------------------------------
   // o: { state, price, options, delivery, dutyOnDelivery, dutyOpts, rego (12 months incl. CTP), other }
   function driveaway(o) {
@@ -748,6 +781,7 @@
     TAS_TRANSFER: TAS_TRANSFER, tasTransferDuty: tasTransferDuty,
     NT_TRANSFER: NT_TRANSFER, ntStampDuty: ntStampDuty,
     ACT_TRANSFER: ACT_TRANSFER, actStampDuty: actStampDuty,
+    propertyDutyAllStates: propertyDutyAllStates,
     REGO: REGO, qldDutiableValue: qldDutiableValue, qldDuty: qldDuty, qldRego: qldRego, driveaway: driveaway,
     QLD_TRANSFER: QLD_TRANSFER, qldTransferDuty: qldTransferDuty, qldFirstHomeDeduction: qldFirstHomeDeduction,
     NSW_TRANSFER: NSW_TRANSFER, nswTransferDuty: nswTransferDuty,
