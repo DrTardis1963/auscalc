@@ -1,0 +1,66 @@
+<!--{"title": "Stamp Duty Calculator: Every Australian State Compared", "short": "Stamp duty on property", "description": "Stamp duty on a house, unit or land in every Australian state and territory side by side, for investors, home buyers and first home buyers.", "card": "Stamp duty on a home or land in all 8 states and territories, with first home buyer rules.", "order": 2, "updated": "23 December 2026"}-->
+<h1>Stamp duty calculator: all states</h1>
+<p class="lede">Enter the price and who's buying to see the stamp duty in every state and territory at once. Each state has its own page with its full rate table, its concessions and the foreign buyer surcharge.</p>
+
+<div class="calc-card">
+<form class="calc" id="hub">
+  <label>Price <small>what you pay, or the market value if that is higher</small>
+    <input type="number" name="value" value="650000" min="0" step="1000" inputmode="numeric">
+  </label>
+  <label class="wide">Who's buying?
+    <select name="buyer">
+      <option value="first" selected>A first home buyer, established home</option>
+      <option value="firstNew">A first home buyer, new home or off the plan</option>
+      <option value="home">Someone who has owned a home before, buying a home to live in</option>
+      <option value="investment">An investor</option>
+    </select>
+  </label>
+</form>
+<div class="result" id="hub-out" aria-live="polite"></div>
+<p class="note">For a house or unit bought by Australian citizens or permanent residents. "Up to" means a reduced first home rate applies there that this page doesn't work out, so the figure is the most you'd pay; the state's page explains it. The state pages also cover vacant land and foreign buyers.</p>
+</div>
+{{ad}}
+
+<h2>Pick your state</h2>
+<p>You pay duty to the state or territory where the property is, not where you live.</p>
+{{property_states}}
+
+<h2>Side by side: a $650,000 home</h2>
+<div class="table-wrap"><table class="ex">
+<thead><tr><th>State</th><th class="n">Investor</th><th class="n">First home buyer, established home</th></tr></thead>
+<tbody>
+<tr><td><a href="/transfer-duty-nsw/">NSW</a></td><td class="n">$23,437</td><td class="n">$0</td></tr>
+<tr><td><a href="/transfer-duty-vic/">VIC</a></td><td class="n">$34,070</td><td class="n">up to $34,070</td></tr>
+<tr><td><a href="/transfer-duty-qld/">QLD</a></td><td class="n">$22,275</td><td class="n">$0</td></tr>
+<tr><td><a href="/transfer-duty-wa/">WA</a></td><td class="n">$24,890</td><td class="n">$8,075</td></tr>
+<tr><td><a href="/transfer-duty-sa/">SA</a></td><td class="n">$29,580</td><td class="n">$29,580</td></tr>
+<tr><td><a href="/transfer-duty-tas/">TAS</a></td><td class="n">$24,622.50</td><td class="n">$24,622.50</td></tr>
+<tr><td><a href="/transfer-duty-act/">ACT</a></td><td class="n">$17,880</td><td class="n">$0</td></tr>
+<tr><td><a href="/transfer-duty-nt/">NT</a></td><td class="n">$32,175</td><td class="n">$32,175</td></tr>
+</tbody></table></div>
+
+<h2>First home buyers: what each state offers</h2>
+<ul>
+<li><strong>NSW:</strong> no duty on a home up to $800,000, and a reduced amount up to $1,000,000.</li>
+<li><strong>VIC:</strong> no duty up to $600,000, and a reduced amount up to $750,000.</li>
+<li><strong>QLD:</strong> no duty on a new home or land to build on, whatever the price. An established home pays no duty up to $700,000, and less duty up to $800,000.</li>
+<li><strong>WA:</strong> no duty on a home up to $600,000, and a reduced rate up to $800,000.</li>
+<li><strong>SA:</strong> no duty on a new home or land to build on, with no cap. An established home pays full duty.</li>
+<li><strong>TAS:</strong> the exemption on established homes ended for settlements after 30 June 2026.</li>
+<li><strong>ACT:</strong> no duty for an eligible home buyer under the Home Buyer Concession Scheme, with no income test or cap from 1 July 2026.</li>
+<li><strong>NT:</strong> no first home duty concession, but a house and land package from a builder is exempt, and first home buyers of a new home can get a $50,000 grant.</li>
+</ul>
+<p>Each state page has the conditions, such as living in the home for a set time and not having owned property before.</p>
+
+<p class="sources">Rates come from each state's revenue office and were checked in December 2026. The sources are listed on each state's page.</p>
+
+<script>
+Calc.ui("hub", function (v) {
+  var f = Calc.fmt, value = isFinite(v.value) ? v.value : 0;
+  var rows = Calc.propertyDutyAllStates(value, v.buyer).map(function (r) {
+    var amount = (r.upTo ? "up to " : "") + f.money(r.duty);
+    return [r.state, amount + (r.note ? " (" + r.note + ")" : "")];
+  });
+  return Calc.table(rows);
+});
+</script>

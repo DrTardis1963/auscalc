@@ -154,6 +154,19 @@ eq("act owner 250,050 rounds up", actP(250050, { owner: true }).duty, 700.28);
 eq("act owner 1,455,000", actP(1455000, { owner: true }).duty, 63078);
 eq("act concession needs owner", actP(800000, { hbcs: true }).duty, actP(800000).duty);
 
+// stamp duty hub: each state's row must equal that state's own calculator
+const propHub = (v, b) => Object.fromEntries(C.propertyDutyAllStates(v, b).map(r => [r.state, r]));
+const h650 = propHub(650000, "investment");
+eq("hub states", Object.keys(h650).length, 8);
+[["NSW", 23437], ["VIC", 34070], ["QLD", 22275], ["WA", 24890], ["SA", 29580], ["TAS", 24622.5], ["NT", 32175], ["ACT", 17880]]
+  .forEach(([s, want]) => eq(`hub investment 650k ${s}`, h650[s].duty, want));
+const f650 = propHub(650000, "first");
+[["NSW", 0], ["QLD", 0], ["WA", 8075], ["SA", 29580], ["ACT", 0]].forEach(([s, want]) => eq(`hub first 650k ${s}`, f650[s].duty, want));
+ok_("hub vic 650k first is an upper bound", f650.VIC.upTo === true);
+eq("hub firstNew 650k SA", propHub(650000, "firstNew").SA.duty, 0);
+eq("hub home 650k ACT owner rate", propHub(650000, "home").ACT.duty, C.actStampDuty(650000, { owner: true }).duty);
+eq("hub home 650k QLD", propHub(650000, "home").QLD.duty, C.qldTransferDuty(650000, { use: "home" }).duty);
+
 // gst page
 eq("gst add", C.gst(250, "add").incGst, 275);
 eq("gst remove", C.gst(99, "remove").gst, 9);
