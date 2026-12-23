@@ -772,6 +772,44 @@
       taxFreeLimit: taxFreeLimit, taxFree: round2(taxFree), etp: round2(counted - taxFree) };
   }
 
+  // ---- Capital gains tax (sales up to 30 June 2027) -----------------------------
+  // ATO: capital gain = capital proceeds less the cost base; capital losses come off first, then
+  // individuals who are Australian residents and owned the asset for at least 12 months halve
+  // what's left (the CGT discount). The net capital gain is added to taxable income, so the tax
+  // on it is the difference in income tax (after LITO) plus Medicare levy with and without it.
+  // From 1 July 2027 the discount is replaced by indexation for gains accruing after that date.
+  function residentTax(taxable) {
+    var t = incomeTax(taxable);
+    return round2(t - Math.min(t, lito(taxable)) + medicareLevy(taxable));
+  }
+
+  // o: { sale, sellCosts, cost (purchase price), buyCosts (stamp duty, legal, improvements),
+  //      losses (capital losses to use), held12 (owned at least 12 months), resident, otherIncome }
+  function cgt(o) {
+    var proceeds = (o.sale || 0) - (o.sellCosts || 0);
+    var costBase = (o.cost || 0) + (o.buyCosts || 0);
+    var gain = round2(proceeds - costBase);
+    var losses = Math.max(0, o.losses || 0);
+    var r = { proceeds: round2(proceeds), costBase: round2(costBase), gain: gain, lossesUsed: 0, discount: 0,
+      net: 0, carryForward: 0, discountApplies: !!o.held12 && o.resident !== false };
+    if (gain <= 0) {
+      r.carryForward = round2(losses - gain);   // a loss adds to losses carried forward
+    } else {
+      r.lossesUsed = Math.min(losses, gain);
+      r.carryForward = round2(losses - r.lossesUsed);
+      var left = gain - r.lossesUsed;
+      r.discount = r.discountApplies ? round2(left / 2) : 0;
+      r.net = round2(left - r.discount);
+    }
+    var other = Math.max(0, o.otherIncome || 0);
+    r.taxBefore = residentTax(other);
+    r.taxAfter = residentTax(other + r.net);
+    r.tax = round2(r.taxAfter - r.taxBefore);
+    r.profitAfterTax = round2(gain - r.tax);
+    r.effectiveRate = gain > 0 ? r.tax / gain : 0;
+    return r;
+  }
+
   // ---- Drive-away price for a new car --------------------------------------
   // o: { state, price, options, delivery, dutyOnDelivery, dutyOpts, rego (12 months incl. CTP), other }
   function driveaway(o) {
@@ -819,6 +857,7 @@
     ACT_TRANSFER: ACT_TRANSFER, actStampDuty: actStampDuty,
     propertyDutyAllStates: propertyDutyAllStates,
     REDUNDANCY: REDUNDANCY, redundancy: redundancy,
+    residentTax: residentTax, cgt: cgt,
     REGO: REGO, qldDutiableValue: qldDutiableValue, qldDuty: qldDuty, qldRego: qldRego, driveaway: driveaway,
     QLD_TRANSFER: QLD_TRANSFER, qldTransferDuty: qldTransferDuty, qldFirstHomeDeduction: qldFirstHomeDeduction,
     NSW_TRANSFER: NSW_TRANSFER, nswTransferDuty: nswTransferDuty,

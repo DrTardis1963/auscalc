@@ -189,6 +189,25 @@ eq("redundancy 9y etp", r9.etp, 5193);
 eq("redundancy notice worked: not in the payout", red({ years: 6, noticePaid: false }).total, 16500);
 eq("redundancy over pension age: no tax-free", red({ years: 5, underPensionAge: false }).taxFree, 0);
 
+// capital gains tax (current rules, sales to 30 June 2027)
+eq("residentTax 90k", C.residentTax(90000), 19320);          // 4,020 + 30% x 45,000 + 2% Medicare
+eq("residentTax 140k", C.residentTax(140000), 35670);        // 31,020 + 37% x 5,000 + 2,800
+const g1 = C.cgt({ sale: 600000, sellCosts: 15000, cost: 450000, buyCosts: 35000, held12: true, resident: true, otherIncome: 90000 });
+eq("cgt gain", g1.gain, 100000);
+eq("cgt discount", g1.discount, 50000);
+eq("cgt net", g1.net, 50000);
+eq("cgt extra tax", g1.tax, 16350);
+eq("cgt profit after tax", g1.profitAfterTax, 83650);
+const g2 = C.cgt({ sale: 600000, cost: 500000, held12: false, resident: true, otherIncome: 90000 });
+eq("cgt under 12 months: no discount", g2.net, 100000);
+const g3 = C.cgt({ sale: 600000, cost: 500000, losses: 30000, held12: true, resident: true });
+eq("cgt losses come off before the discount", g3.net, 35000);
+eq("cgt losses used", g3.lossesUsed, 30000);
+const g4 = C.cgt({ sale: 400000, cost: 450000, losses: 10000, held12: true });
+eq("cgt loss carried forward", g4.carryForward, 60000);
+eq("cgt loss: no tax", g4.tax, 0);
+eq("cgt foreign resident: no discount", C.cgt({ sale: 200, cost: 100, held12: true, resident: false }).net, 100);
+
 // gst page
 eq("gst add", C.gst(250, "add").incGst, 275);
 eq("gst remove", C.gst(99, "remove").gst, 9);

@@ -1,0 +1,95 @@
+<!--{"title": "Capital Gains Tax Calculator Australia 2026-27: CGT on Property and Shares", "short": "Capital gains tax", "description": "Capital gains tax on a property or shares you sell, with the 50% discount and capital losses, and what changes from 1 July 2027.", "card": "CGT on property or shares, with the 50% discount, capital losses and your other income.", "order": 3, "updated": "23 December 2026"}-->
+<h1>Capital gains tax calculator</h1>
+<p class="lede">Work out the capital gain when you sell an investment property, shares or another asset, how much of it is taxed after the 50% discount and any capital losses, and the extra tax it adds to your year.</p>
+<p class="updated">Updated 23 December 2026, for sales up to 30 June 2027. Uses the ATO's 2026-27 resident tax rates.</p>
+
+<div class="calc-card">
+<form class="calc" id="cg">
+  <label>Sale price
+    <input type="number" name="sale" value="600000" min="0" step="1000" inputmode="decimal">
+  </label>
+  <label>Selling costs <small>agent, legal, advertising</small>
+    <input type="number" name="sellCosts" value="15000" min="0" step="100" inputmode="decimal">
+  </label>
+  <label>Purchase price
+    <input type="number" name="cost" value="450000" min="0" step="1000" inputmode="decimal">
+  </label>
+  <label>Buying costs and improvements <small>stamp duty, legal, renovations</small>
+    <input type="number" name="buyCosts" value="35000" min="0" step="100" inputmode="decimal">
+  </label>
+  <label>Capital losses to use <small>from this year or carried forward</small>
+    <input type="number" name="losses" value="0" min="0" step="100" inputmode="decimal">
+  </label>
+  <label>Your other taxable income this year
+    <input type="number" name="otherIncome" value="90000" min="0" step="1000" inputmode="decimal">
+  </label>
+  <label class="wide check"><input type="checkbox" name="held12" checked> I owned it for at least 12 months</label>
+  <label class="wide check"><input type="checkbox" name="resident" checked> I'm an Australian resident for tax</label>
+</form>
+<div class="result" id="cg-out" aria-live="polite"></div>
+</div>
+{{ad}}
+
+<h2>How capital gains tax works</h2>
+<p>There's no separate capital gains tax rate. Your capital gain is added to your taxable income for the year you sign the sale contract, and taxed at your normal rates.</p>
+<ol>
+<li><strong>Capital gain:</strong> what you sold it for, less selling costs, less the cost base (what you paid plus buying costs and money spent improving it).</li>
+<li><strong>Capital losses:</strong> take off any capital losses from this year or earlier years.</li>
+<li><strong>Discount:</strong> if you're an individual and an Australian resident, and you owned the asset for at least 12 months, halve what's left. Count the 12 months without the day you bought it and the day you sold it.</li>
+<li><strong>Net capital gain:</strong> the result goes in your tax return with your other income.</li>
+</ol>
+<p>This calculator shows the extra tax as the difference between the tax on your other income alone and the tax with the net capital gain added, including the Medicare levy and the low income tax offset.</p>
+
+<h2>Worked examples</h2>
+<ul>
+<li><strong>An investment property:</strong> bought for $450,000 with $35,000 of buying costs and improvements, sold for $600,000 with $15,000 of selling costs. The gain is $100,000, halved to $50,000 for owning it over a year. On top of $90,000 of other income that adds <strong>$16,350</strong> in tax, leaving $83,650 of the gain after tax.</li>
+<li><strong>Shares held 8 months:</strong> a $20,000 gain gets no discount. On top of $60,000 of other income it adds <strong>$6,500</strong> in tax. Holding them past 12 months would have cut that to $3,300.</li>
+<li><strong>A loss:</strong> selling for less than the cost base makes a capital loss. You can't take it off your wages, but you can carry it forward to reduce future capital gains.</li>
+</ul>
+
+<h2>What changes from 1 July 2027</h2>
+<p>The 2026-27 Federal Budget replaces the 50% discount for individuals, trusts and partnerships from 1 July 2027:</p>
+<ul>
+<li>Gains that build up from 1 July 2027 are taxed after indexing the cost base for inflation, instead of being halved.</li>
+<li>A minimum 30% tax applies to those gains, except for people on means-tested income support such as the Age Pension or JobSeeker in the year of the sale.</li>
+<li>For an asset you already own on 1 July 2027, the gain up to its value on that day still gets the 50% discount, and only the growth after it uses the new rules.</li>
+<li>Investors in eligible new builds can choose either the 50% discount or the new method when they sell.</li>
+<li>Your main residence stays exempt, and the small business concessions are unchanged.</li>
+</ul>
+<p>This calculator uses the current rules, so it's right for sale contracts signed up to 30 June 2027.</p>
+
+<h2>What this leaves out</h2>
+<ul>
+<li>Your main residence, which is usually exempt, and the partial exemption if you rented it out.</li>
+<li>Deductions you've claimed that reduce the cost base, such as capital works deductions on a rental property.</li>
+<li>Foreign residents' tax rates: the extra tax shown uses resident rates.</li>
+<li>Small business concessions, the 60% discount for affordable rental housing, and companies and super funds.</li>
+</ul>
+
+<p class="sources">Sources: ATO, <a href="https://www.ato.gov.au/individuals-and-families/investments-and-assets/capital-gains-tax/cgt-discount">CGT discount</a> (updated 29 June 2026); Australian Government, <a href="https://budget.gov.au/content/factsheets/download/tax-explainers-negative-gearing-capital-gains-tax.pdf">Budget 2026-27 tax explainer: negative gearing and capital gains tax</a> and <a href="https://treasury.gov.au/policy-topics/taxation/budget2026-27">Treasury, Budget 2026-27 tax system changes</a>. Checked 23 December 2026.</p>
+
+<script>
+Calc.ui("cg", function (v) {
+  var r = Calc.cgt({ sale: v.sale, sellCosts: v.sellCosts, cost: v.cost, buyCosts: v.buyCosts, losses: v.losses,
+    held12: v.held12, resident: v.resident, otherIncome: v.otherIncome });
+  var m = Calc.fmt.money, rows = [];
+  if (r.gain <= 0) {
+    rows.push(["Capital loss", m(-r.gain), true]);
+    rows.push(["Capital losses to carry forward", m(r.carryForward)]);
+    return Calc.table(rows) + '<p class="callout">A capital loss can&rsquo;t reduce tax on your wages, but it comes off your next capital gains.</p>';
+  }
+  rows.push(["Capital gain", m(r.gain)]);
+  if (r.lossesUsed) rows.push(["Capital losses used", "-" + m(r.lossesUsed)]);
+  rows.push(["50% discount", r.discount ? "-" + m(r.discount) : (v.resident ? "None: owned less than 12 months" : "None for foreign residents")]);
+  rows.push(["Net capital gain (taxed)", m(r.net), true]);
+  if (v.resident) {
+    rows.push(["Extra tax this year", m(r.tax), true]);
+    rows.push(["Gain after tax", m(r.profitAfterTax)]);
+    rows.push(["Tax as a share of the gain", Calc.fmt.pct(r.effectiveRate, 1)]);
+  }
+  if (r.carryForward) rows.push(["Capital losses left to carry forward", m(r.carryForward)]);
+  var html = Calc.table(rows);
+  if (!v.resident) html += '<p class="callout">Foreign residents pay different tax rates, so this shows the net capital gain only.</p>';
+  return html;
+});
+</script>
