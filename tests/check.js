@@ -208,6 +208,28 @@ eq("cgt loss carried forward", g4.carryForward, 60000);
 eq("cgt loss: no tax", g4.tax, 0);
 eq("cgt foreign resident: no discount", C.cgt({ sale: 200, cost: 100, held12: true, resident: false }).net, 100);
 
+// rental cash flow and negative gearing
+const rc = o => C.rentalCashFlow(Object.assign({ weeklyRent: 600, vacantWeeks: 2, expenses: 6000, loan: 500000, rate: 6,
+  depreciation: 4000, otherIncome: 100000, kind: "held" }, o));
+const rc1 = rc({});
+eq("rental rent", rc1.rent, 30000);                 // 600 x 50
+eq("rental interest", rc1.interest, 30000);         // 6% of 500,000
+eq("rental tax result", rc1.taxResult, -10000);     // 30,000 - 30,000 - 6,000 - 4,000
+eq("rental tax saving", rc1.taxChange, C.residentTax(90000) - C.residentTax(100000));
+eq("rental tax saving amount", rc1.taxChange, -3200); // 30% + 2% Medicare on 10,000
+eq("rental cash before tax", rc1.cashBeforeTax, -6000);
+eq("rental cash after tax", rc1.cashAfterTax, -2800);
+const rc2 = rc({ kind: "established", from2027: true });
+ok_("established bought after budget, from 2027: loss not against wages", rc2.lossAllowed === false);
+eq("rental loss carried forward", rc2.carried, 10000);
+eq("rental no saving", rc2.taxChange, 0);
+eq("rental cash after tax, no saving", rc2.cashAfterTax, -6000);
+ok_("new build keeps negative gearing", rc({ kind: "new", from2027: true }).lossAllowed === true);
+ok_("before 2027 established keeps it", rc({ kind: "established", from2027: false }).lossAllowed === true);
+const rc3 = rc({ weeklyRent: 1000, loan: 200000 });   // rent 50,000 - 12,000 - 6,000 - 4,000 = +28,000
+eq("rental profit", rc3.taxResult, 28000);
+eq("rental profit tax", rc3.taxChange, C.residentTax(128000) - C.residentTax(100000));
+
 // gst page
 eq("gst add", C.gst(250, "add").incGst, 275);
 eq("gst remove", C.gst(99, "remove").gst, 9);

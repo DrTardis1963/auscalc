@@ -810,6 +810,35 @@
     return r;
   }
 
+  // ---- Rental property cash flow and negative gearing --------------------------------
+  // A rental loss (deductions over rent) comes off other income, cutting tax. Budget 2026-27: from
+  // 1 July 2027 that is kept for new builds and for property held before 7:30pm AEST 12 May 2026;
+  // established housing bought after then can only offset other residential property income and
+  // carries the rest forward. Tax uses the 2026-27 resident rates in both cases.
+  // o: { weeklyRent, vacantWeeks, expenses (rates, insurance, agent, repairs, strata: yearly),
+  //      loan, rate (% interest, interest-only), depreciation, otherIncome,
+  //      kind: "held" (owned before 12 May 2026) | "new" (new build) | "established" (bought after),
+  //      from2027 (income years from 1 July 2027) }
+  function rentalCashFlow(o) {
+    var rent = round2(Math.max(0, o.weeklyRent || 0) * Math.max(0, 52 - (o.vacantWeeks || 0)));
+    var interest = round2((o.loan || 0) * (o.rate || 0) / 100);
+    var expenses = round2(o.expenses || 0), depreciation = round2(o.depreciation || 0);
+    var cashCosts = round2(interest + expenses);
+    var taxResult = round2(rent - cashCosts - depreciation);   // negative = rental loss
+    var other = Math.max(0, o.otherIncome || 0);
+    var lossAllowed = taxResult >= 0 || !(o.from2027 && o.kind === "established");
+    var taxChange, carried = 0;
+    if (taxResult >= 0) taxChange = round2(residentTax(other + taxResult) - residentTax(other));
+    else if (lossAllowed) taxChange = round2(residentTax(Math.max(0, other + taxResult)) - residentTax(other));
+    else { taxChange = 0; carried = -taxResult; }
+    var cashBeforeTax = round2(rent - cashCosts);
+    var cashAfterTax = round2(cashBeforeTax - taxChange);
+    return { rent: rent, interest: interest, expenses: expenses, depreciation: depreciation, cashCosts: cashCosts,
+      taxResult: taxResult, negative: taxResult < 0, lossAllowed: lossAllowed, carried: round2(carried),
+      taxChange: taxChange, cashBeforeTax: cashBeforeTax, cashAfterTax: cashAfterTax,
+      weeklyAfterTax: round2(cashAfterTax / 52) };
+  }
+
   // ---- Drive-away price for a new car --------------------------------------
   // o: { state, price, options, delivery, dutyOnDelivery, dutyOpts, rego (12 months incl. CTP), other }
   function driveaway(o) {
@@ -857,7 +886,7 @@
     ACT_TRANSFER: ACT_TRANSFER, actStampDuty: actStampDuty,
     propertyDutyAllStates: propertyDutyAllStates,
     REDUNDANCY: REDUNDANCY, redundancy: redundancy,
-    residentTax: residentTax, cgt: cgt,
+    residentTax: residentTax, cgt: cgt, rentalCashFlow: rentalCashFlow,
     REGO: REGO, qldDutiableValue: qldDutiableValue, qldDuty: qldDuty, qldRego: qldRego, driveaway: driveaway,
     QLD_TRANSFER: QLD_TRANSFER, qldTransferDuty: qldTransferDuty, qldFirstHomeDeduction: qldFirstHomeDeduction,
     NSW_TRANSFER: NSW_TRANSFER, nswTransferDuty: nswTransferDuty,
