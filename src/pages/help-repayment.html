@@ -1,0 +1,86 @@
+<!--{"title": "HECS-HELP Repayment Calculator 2026-27 (New Marginal System)", "short": "HECS-HELP repayment", "description": "HECS-HELP repayment for 2026-27: nothing until $69,528, then 15c per $1 over it. See your yearly and per-pay amount, and 2025-26.", "card": "Your compulsory HECS-HELP repayment under the 2026-27 thresholds.", "order": 2}-->
+<h1>HECS-HELP repayment calculator 2026-27</h1>
+<p class="lede">How much of a HELP, VSL, SSL or other study loan you repay through your tax return, using the ATO's compulsory repayment thresholds for 2026-27 (and 2025-26 to compare).</p>
+
+<div class="calc-card">
+<form class="calc" id="help">
+  <label>Repayment income <small>per year, see below</small>
+    <input type="number" name="income" value="80000" min="0" step="any" inputmode="decimal">
+  </label>
+  <label>Income year
+    <select name="year">
+      <option value="2026-27" selected>2026-27 (1 July 2026 to 30 June 2027)</option>
+      <option value="2025-26">2025-26</option>
+    </select>
+  </label>
+  <label>Loan balance <small>optional</small>
+    <input type="number" name="balance" min="0" step="any" inputmode="decimal" placeholder="Leave blank if unsure">
+  </label>
+</form>
+<div class="result" id="help-out" aria-live="polite"></div>
+</div>
+{{ad}}
+
+<h2>The 2026-27 thresholds</h2>
+<p>Since 2025-26 the repayment is worked out only on the part of your income above the first threshold, like a tax bracket. Before that, crossing the threshold meant repaying a percentage of your whole income. The thresholds rise each year with indexation. For 2026-27 they are:</p>
+<div class="table-wrap"><table class="ex">
+<thead><tr><th>Repayment income</th><th>Compulsory repayment</th></tr></thead>
+<tbody>
+<tr><td>$0 – $69,528</td><td>Nil</td></tr>
+<tr><td>$69,529 – $129,717</td><td>15c for each $1 over $69,528</td></tr>
+<tr><td>$129,718 – $186,050</td><td>$9,028 plus 17c for each $1 over $129,717</td></tr>
+<tr><td>$186,051 and over</td><td>10% of your total repayment income</td></tr>
+</tbody></table></div>
+<div class="callout">Repayment = 15% × (income − $69,528), up to $129,717 of income.</div>
+
+<h2>Worked examples</h2>
+<ul>
+<li><strong>$60,000:</strong> below $69,528, so nothing is due this year. Your balance still grows with indexation each 1 June.</li>
+<li><strong>$80,000:</strong> 15% × ($80,000 − $69,528) = <strong>$1,570.80</strong>. In 2025-26 the same income would have meant 15% × ($80,000 − $67,000) = $1,950, so indexation of the thresholds saves you $379.20.</li>
+<li><strong>$100,000:</strong> 15% × $30,472 = <strong>$4,570.80</strong> a year, about $175.80 a fortnight.</li>
+<li><strong>$140,000:</strong> $9,028 + 17% × ($140,000 − $129,717) = <strong>$10,776.11</strong>.</li>
+<li><strong>$200,000:</strong> 10% of the whole $200,000 = <strong>$20,000</strong>.</li>
+</ul>
+
+<h2>What "repayment income" means</h2>
+<p>It is not just your salary. Repayment income is your taxable income plus any of these from your tax return:</p>
+<ul>
+<li>reportable fringe benefits (shown on your income statement);</li>
+<li>total net investment loss, including net rental property losses;</li>
+<li>reportable super contributions, such as salary sacrifice into super;</li>
+<li>exempt foreign employment income.</li>
+</ul>
+<p>So negative gearing or salary sacrificing into super lowers your income tax but not your HELP repayment.</p>
+
+<h2>How the money is collected</h2>
+<p>Your employer withholds extra tax from each pay once you tell them you have a study loan (the question on your tax file number declaration). That money does not reduce your loan straight away. After you lodge your tax return, the ATO works out the compulsory repayment on your notice of assessment and applies what was withheld against it. If too much was withheld, the difference comes back to you as part of your refund; if too little, you pay the rest. The amount withheld from each pay follows the ATO's withholding schedule, so it can differ a little from the yearly figure here.</p>
+
+<h2>Indexation and paying early</h2>
+<p>On 1 June each year the ATO indexes the part of your loan that has been unpaid for more than 11 months. Indexation is not interest, but it makes the balance grow. You can pay extra at any time through the ATO with no penalty. Whether that is worth it depends on how the indexation rate compares with your mortgage rate or what your savings earn.</p>
+
+<h2>What this calculator leaves out</h2>
+<ul>
+<li>Pay withholding: it shows the yearly compulsory repayment, not the amount taken from each pay.</li>
+<li>Overseas debtors: if you live overseas you report your worldwide income to the ATO under separate rules.</li>
+<li>Deferral: in some cases (for example serious hardship) the ATO can defer a compulsory repayment.</li>
+<li>The loan balance: enter it to cap the repayment at what you owe; the ATO never takes more than you owe.</li>
+</ul>
+<p>For your take-home pay with income tax and Medicare, see the <a href="/pay-after-tax/">pay after tax calculator</a>.</p>
+
+<p class="sources">Thresholds and rates: ATO "Study and training support loans rates and repayment thresholds" (updated 30 June 2026). How repayments work: ATO "How compulsory repayments work" (updated 3 June 2026). Repayment income and indexation: Department of Education, "Repaying HELP loans and indexation arrangements". Checked 21 December 2026.</p>
+
+<script>
+Calc.ui("help", function (v) {
+  var f = Calc.fmt, r = Calc.helpRepayment(v.income || 0, v.year, v.balance);
+  var rows = [
+    ["Compulsory repayment", f.money(r.repayment), true],
+    ["About per fortnight", f.money(r.perFortnight)],
+    ["About per week", f.money(r.perWeek)],
+    ["Share of your repayment income", f.pct(r.share, 1)],
+    ["Rate used", r.band]
+  ];
+  if (r.marginalRate && !r.capped) rows.push(["Each extra $1 you earn adds", Math.round(r.marginalRate * 100) + "c"]);
+  if (r.capped) rows.push(["Note", "Capped at your loan balance"]);
+  return Calc.table(rows);
+});
+</script>

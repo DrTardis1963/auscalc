@@ -296,5 +296,23 @@ eq("td home rate 750k", td(750000, "home").duty, 19600);
  [760000, 13110], [770000, 15295], [780000, 17480], [790000, 19665], [800000, 21850]]
   .forEach(([v, want]) => eq(`td first step ${v}`, td(v, "first").duty, want));
 
+// help-repayment page (ATO thresholds 2026-27 and 2025-26)
+const h = (i, y, b) => C.helpRepayment(i, y, b).repayment;
+eq("help 60k", h(60000), 0);
+eq("help at threshold 69528", h(69528), 0);
+eq("help 80k", h(80000), 1570.8);
+eq("help 100k", h(100000), 4570.8);
+eq("help at 129717 (ato base $9,028)", h(129717), 9028.35);
+eq("help 140k", h(140000), 10776.11);
+eq("help 186050", h(186050), 18604.61);
+eq("help 186051 (10% of all)", h(186051), 18605.1);
+eq("help 200k", h(200000), 20000);
+eq("help 80k 2025-26", h(80000, "2025-26"), 1950);
+eq("help 125k 2025-26", h(125000, "2025-26"), 8700);
+eq("help 150k 2025-26", h(150000, "2025-26"), 12950);
+eq("help 180k 2025-26 (10%)", h(180000, "2025-26"), 18000);
+eq("help 100k capped by 3k balance", h(100000, "2026-27", 3000), 3000);
+eq("help 100k fortnight", C.helpRepayment(100000).perFortnight, 175.8);
+
 if (fails) { console.log(`${fails} check(s) failed`); process.exit(1); }
 console.log("All formula checks passed");

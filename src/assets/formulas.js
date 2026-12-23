@@ -459,6 +459,34 @@
     return { dutiable: dutiable, duty: d.duty, how: d.how, total: round2(total) };
   }
 
+  // ATO: Study and training support loans (HELP, VSL, SSL, ABSTUDY SSL, AASL, SFSS) compulsory
+  // repayment thresholds. Marginal system from 2025-26: the repayment is a share of repayment
+  // income above the first threshold, then 10% of all repayment income at the top band.
+  var HELP = {
+    "2026-27": { min: 69528, mid: 129717, midBase: 9028, top: 186050 },
+    "2025-26": { min: 67000, mid: 125000, midBase: 8700, top: 179285 },
+    lowRate: 0.15, midRate: 0.17, topRate: 0.10, checked: "21 December 2026"
+  };
+
+  // Compulsory repayment for one income year. `balance` (optional) caps it.
+  function helpRepayment(income, year, balance) {
+    var t = HELP[year || "2026-27"], due, band, marginal;
+    income = Math.max(0, income || 0);
+    if (income <= t.min) { due = 0; band = "Below the threshold: no compulsory repayment"; marginal = 0; }
+    else if (income <= t.mid) {
+      due = (income - t.min) * HELP.lowRate; marginal = HELP.lowRate;
+      band = "15c for each $1 over $" + t.min.toLocaleString("en-AU");
+    } else if (income <= t.top) {
+      due = t.midBase + (income - t.mid) * HELP.midRate; marginal = HELP.midRate;
+      band = "$" + t.midBase.toLocaleString("en-AU") + " plus 17c for each $1 over $" + t.mid.toLocaleString("en-AU");
+    } else { due = income * HELP.topRate; marginal = HELP.topRate; band = "10% of your whole repayment income"; }
+    due = round2(due);
+    var capped = isFinite(balance) && balance >= 0 && due > balance;
+    if (capped) due = round2(balance);
+    return { repayment: due, band: band, marginalRate: marginal, capped: capped,
+      share: income > 0 ? due / income : 0, perFortnight: round2(due / 26), perWeek: round2(due / 52) };
+  }
+
   var api = {
     RATES: RATES, SOLAR_YIELD: SOLAR_YIELD, CAR_DUTY: CAR_DUTY, carDuty: carDuty,
     REGO: REGO, qldDutiableValue: qldDutiableValue, qldDuty: qldDuty, qldRego: qldRego, driveaway: driveaway,
@@ -467,7 +495,8 @@
     marginalRate: marginalRate, gst: gst, repayment: repayment, mortgage: mortgage,
     superGuarantee: superGuarantee, salaryConvert: salaryConvert, casualToPermanent: casualToPermanent,
     fuelTrip: fuelTrip, applianceCost: applianceCost, evVsPetrol: evVsPetrol,
-    solarPayback: solarPayback, compoundSavings: compoundSavings
+    solarPayback: solarPayback, compoundSavings: compoundSavings,
+    HELP: HELP, helpRepayment: helpRepayment
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Calc = api;
