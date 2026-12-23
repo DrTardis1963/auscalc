@@ -1,0 +1,84 @@
+<!--{"title": "SA Stamp Duty Calculator: Conveyance Duty on Property", "short": "SA stamp duty on property", "description": "South Australian stamp duty on a home or land, with first home buyer relief on new homes and vacant land, and the 7% foreign surcharge.", "card": "Stamp duty on a house or land in SA, with first home buyer relief on new homes.", "order": 2, "updated": "23 December 2026"}-->
+<h1>SA stamp duty calculator for property</h1>
+<p class="lede">Stamp duty (conveyance duty) is the tax you pay when you buy a house, unit or land in South Australia. Enter the price and how you're buying and this works out the duty with RevenueSA's rates, first home buyer relief and the foreign ownership surcharge.</p>
+<p class="updated">Updated 23 December 2026. Rates checked against RevenueSA. Buying a car instead? See the <a href="/car-stamp-duty-sa/">SA car stamp duty calculator</a>.</p>
+
+<div class="calc-card">
+<form class="calc" id="td">
+  <label>Price <small>what you pay, or the market value if that is higher</small>
+    <input type="number" name="value" value="650000" min="0" step="1000" inputmode="numeric">
+  </label>
+  <label class="wide">What are you buying?
+    <select name="use">
+      <option value="firstNew" selected>My first home: a new home, off the plan, or land to build on</option>
+      <option value="firstEstablished">My first home: an established home</option>
+      <option value="home">A home to live in (I have owned a home before)</option>
+      <option value="investment">An investment, holiday home or other property</option>
+    </select>
+  </label>
+  <label class="wide check"><input type="checkbox" name="foreign"> A buyer is a foreign person (not an Australian citizen or permanent resident)</label>
+</form>
+<div class="result" id="td-out" aria-live="polite"></div>
+</div>
+{{ad}}
+
+<h2>South Australian stamp duty rates</h2>
+<p>SA charges the same rates whether you live in the property or not. Duty is per $100 "or part of $100", so the amount over each threshold is rounded up to the next whole $100.</p>
+<div class="table-wrap"><table class="ex">
+<thead><tr><th>Dutiable value</th><th>Duty</th></tr></thead>
+<tbody>
+<tr><td>Up to $12,000</td><td>$1.00 per $100</td></tr>
+<tr><td>$12,001 – $30,000</td><td>$120 plus $2.00 per $100 over $12,000</td></tr>
+<tr><td>$30,001 – $50,000</td><td>$480 plus $3.00 per $100 over $30,000</td></tr>
+<tr><td>$50,001 – $100,000</td><td>$1,080 plus $3.50 per $100 over $50,000</td></tr>
+<tr><td>$100,001 – $200,000</td><td>$2,830 plus $4.00 per $100 over $100,000</td></tr>
+<tr><td>$200,001 – $250,000</td><td>$6,830 plus $4.25 per $100 over $200,000</td></tr>
+<tr><td>$250,001 – $300,000</td><td>$8,955 plus $4.75 per $100 over $250,000</td></tr>
+<tr><td>$300,001 – $500,000</td><td>$11,330 plus $5.00 per $100 over $300,000</td></tr>
+<tr><td>Over $500,000</td><td>$21,330 plus $5.50 per $100 over $500,000</td></tr>
+</tbody></table></div>
+
+<h2>First home buyers</h2>
+<p>For contracts entered into on or after 6 June 2024, an eligible first home buyer pays <strong>no stamp duty</strong> on a new home, an off-the-plan apartment, a house and land package, or vacant land to build a new home on, with no price cap. The home must be in South Australia and be your principal place of residence. A new home is one that hasn't been lived in or sold as a home before, which includes a substantially renovated home.</p>
+<p>An <strong>established home</strong> gets no first home buyer relief in SA, so it pays the full rates above.</p>
+
+<h2>Worked examples</h2>
+<ul>
+<li><strong>$650,000:</strong> $21,330 + 1,500 × $5.50 = <strong>$29,580</strong>. A first home buyer pays <strong>nothing</strong> if it's a new home or land to build on, and the full $29,580 if it's an established home.</li>
+<li><strong>$350,000:</strong> $11,330 + 500 × $5.00 = <strong>$13,830</strong>.</li>
+<li><strong>$650,050:</strong> the $150,050 over $500,000 counts as 1,501 lots of $100, so $29,585.50.</li>
+<li><strong>$650,000 bought by a foreign person:</strong> $29,580 duty plus the 7% foreign ownership surcharge ($45,500), <strong>$75,080</strong> in all.</li>
+</ul>
+
+<h2>Foreign buyers</h2>
+<p>A foreign person buying residential land in SA pays a foreign ownership surcharge of 7% of the value of the interest they buy, on top of stamp duty. This calculator assumes the foreign buyer buys the whole property and doesn't get first home buyer relief.</p>
+
+<h2>What this leaves out</h2>
+<ul>
+<li>The off-the-plan apartment concession for buyers who aren't first home buyers.</li>
+<li>First home buyer contracts from before 6 June 2024, which had value caps.</li>
+<li>Joint purchases with a foreign buyer, where the surcharge applies to their share.</li>
+<li>Transfers between family members and other exemptions.</li>
+</ul>
+
+<p class="sources">Sources: RevenueSA, <a href="https://www.revenuesa.sa.gov.au/stampduty/rate-of-stamp-duty">rate of stamp duty</a> (conveyance rates) and <a href="https://revenuesa.sa.gov.au/taxpayer-stories/first-home-buyer">first home buyer</a> (relief from 6 June 2024 and the 7% foreign ownership surcharge, updated 8 December 2026). Checked 23 December 2026.</p>
+
+<script>
+Calc.ui("td", function (v) {
+  var value = isFinite(v.value) ? v.value : 0;
+  var r = Calc.saStampDuty(value, { use: v.use, foreign: v.foreign });
+  var m = Calc.fmt.money, m0 = Calc.fmt.money0, n = Calc.fmt.num, b = r.bands;
+  var rows = [["Stamp duty", m(r.duty), true]];
+  if (r.relief) rows.push(["First home buyer relief", "No duty (full duty would be " + m(r.general) + ")"]);
+  else rows.push(["Working", (b.base ? m0(b.base) + " + " : "") + n(b.lots, 0) + " lots of $100" + (b.from ? " over " + m0(b.from) : "") + " × $" + b.rate.toFixed(2)]);
+  if (v.foreign) { rows.push(["Foreign ownership surcharge (7%)", m(r.surcharge)]); rows.push(["Total duty", m(r.total), true]); }
+  rows.push(["Share of the price", Calc.fmt.pct(r.effectiveRate, 2)]);
+  var html = Calc.table(rows), note = "";
+  if (v.use === "firstEstablished")
+    note = "SA's first home buyer relief covers only new homes and land to build on, so an established home pays the full rates.";
+  else if (v.foreign && v.use === "firstNew")
+    note = "This assumes a foreign buyer on their own doesn't qualify for first home buyer relief, so the full rates apply.";
+  if (note) html += '<p class="callout">' + note + "</p>";
+  return html;
+});
+</script>
