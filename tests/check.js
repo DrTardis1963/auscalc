@@ -83,6 +83,26 @@ eq("vic 750k first home full", vic(750000, { use: "first" }).duty, 40070);
 eq("vic 800k foreign", vic(800000, { foreign: true }).total, 43070 + 64000);
 eq("vic 10k", vic(10000).duty, 140);
 
+// wa transfer duty page (RevenueWA rates, first home owner rate from 7 May 2026)
+const wa = (v, o) => C.waTransferDuty(v, o);
+eq("wa 120k", wa(120000).duty, 2280); eq("wa 150k", wa(150000).duty, 3135);
+eq("wa 360k", wa(360000).duty, 11115); eq("wa 725k (rounded base)", wa(725000).duty, 28452.5, 0.6);
+eq("wa 650k", wa(650000).duty, 24890);
+eq("wa 650,050 rounds up a $100", wa(650050).duty, 24890 + 4.75);
+eq("wa 900k", wa(900000).duty, 37465.5);
+eq("wa 650k first home", wa(650000, { use: "first" }).duty, 8075);
+eq("wa 650k first home saving", wa(650000, { use: "first" }).saving, 16815);
+eq("wa 600k first home nil", wa(600000, { use: "first" }).duty, 0);
+eq("wa 800k first home", wa(800000, { use: "first" }).duty, 32300);
+eq("wa 800,001 first home general", wa(800001, { use: "first" }).duty, wa(800001).duty);
+eq("wa 500k first land", wa(500000, { use: "firstLand" }).duty, 10070);
+eq("wa 450k first land nil", wa(450000, { use: "firstLand" }).duty, 0);
+eq("wa 180k home residential rate", wa(180000, { use: "home" }).duty, 4224);
+eq("wa 180k general", wa(180000).duty, 4275);
+eq("wa 250k home general", wa(250000, { use: "home" }).duty, wa(250000).duty);
+eq("wa 650k foreign total", wa(650000, { foreign: true }).total, 70390);
+eq("wa 400k first home foreign: general + 7%", wa(400000, { use: "first", foreign: true }).total, 13015 + 28000);
+
 // gst page
 eq("gst add", C.gst(250, "add").incGst, 275);
 eq("gst remove", C.gst(99, "remove").gst, 9);
