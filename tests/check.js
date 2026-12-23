@@ -103,6 +103,19 @@ eq("wa 250k home general", wa(250000, { use: "home" }).duty, wa(250000).duty);
 eq("wa 650k foreign total", wa(650000, { foreign: true }).total, 70390);
 eq("wa 400k first home foreign: general + 7%", wa(400000, { use: "first", foreign: true }).total, 13015 + 28000);
 
+// sa stamp duty page (RevenueSA conveyance rates)
+const sa = (v, o) => C.saStampDuty(v, o);
+[[12000, 120], [30000, 480], [50000, 1080], [100000, 2830], [200000, 6830], [250000, 8955], [300000, 11330], [500000, 21330]]
+  .forEach(([v, want]) => eq(`sa ${v}`, sa(v).duty, want));
+eq("sa 350k", sa(350000).duty, 13830);
+eq("sa 650k", sa(650000).duty, 29580);
+eq("sa 650,050 rounds up a $100", sa(650050).duty, 29585.5);
+eq("sa 650k first new home", sa(650000, { use: "firstNew" }).duty, 0);
+eq("sa 1.2m first new home (no cap)", sa(1200000, { use: "firstNew" }).duty, 0);
+eq("sa 650k first established", sa(650000, { use: "firstEstablished" }).duty, 29580);
+eq("sa 650k foreign", sa(650000, { foreign: true }).total, 75080);
+eq("sa 5k", sa(5000).duty, 50);
+
 // gst page
 eq("gst add", C.gst(250, "add").incGst, 275);
 eq("gst remove", C.gst(99, "remove").gst, 9);

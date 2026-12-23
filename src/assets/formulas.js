@@ -589,6 +589,32 @@
     return r;
   }
 
+  // ---- SA conveyance stamp duty (RevenueSA) ---------------------------------
+  // "$x per $100 or part of $100": the amount over a threshold rounds up to a whole $100.
+  var SA_TRANSFER = {
+    general: [[500000, 21330, 5.5], [300000, 11330, 5.0], [250000, 8955, 4.75], [200000, 6830, 4.25],
+      [100000, 2830, 4.0], [50000, 1080, 3.5], [30000, 480, 3.0], [12000, 120, 2.0], [0, 0, 1.0]],
+    surcharge: 0.07   // foreign ownership surcharge, residential land
+  };
+
+  // use: "investment" | "home" | "firstNew" (first home buyer: new home, off the plan or vacant land
+  // to build on, contracts from 6 June 2024: no duty, no cap) | "firstEstablished" (no relief).
+  function saStampDuty(value, opts) {
+    var o = opts || {}, v = Math.max(0, value || 0), use = o.use || "investment", b = null;
+    for (var i = 0; i < SA_TRANSFER.general.length; i++) {
+      var t = SA_TRANSFER.general[i];
+      if (v > t[0] || t[0] === 0) { b = { from: t[0], base: t[1], rate: t[2], lots: Math.ceil(Math.max(0, v - t[0]) / 100 - 1e-9) }; break; }
+    }
+    var general = round2(b.base + b.lots * b.rate);
+    var r = { value: v, use: use, general: general, bands: b, duty: general, relief: false };
+    if (use === "firstNew" && !o.foreign) { r.duty = 0; r.relief = true; }
+    r.saving = round2(r.general - r.duty);
+    r.surcharge = o.foreign ? round2(v * SA_TRANSFER.surcharge) : 0;
+    r.total = round2(r.duty + r.surcharge);
+    r.effectiveRate = v ? r.total / v : 0;
+    return r;
+  }
+
   // ---- Drive-away price for a new car --------------------------------------
   // o: { state, price, options, delivery, dutyOnDelivery, dutyOpts, rego (12 months incl. CTP), other }
   function driveaway(o) {
@@ -630,6 +656,7 @@
     RATES: RATES, SOLAR_YIELD: SOLAR_YIELD, CAR_DUTY: CAR_DUTY, carDuty: carDuty,
     VIC_TRANSFER: VIC_TRANSFER, vicTransferDuty: vicTransferDuty,
     WA_TRANSFER: WA_TRANSFER, waTransferDuty: waTransferDuty,
+    SA_TRANSFER: SA_TRANSFER, saStampDuty: saStampDuty,
     REGO: REGO, qldDutiableValue: qldDutiableValue, qldDuty: qldDuty, qldRego: qldRego, driveaway: driveaway,
     QLD_TRANSFER: QLD_TRANSFER, qldTransferDuty: qldTransferDuty, qldFirstHomeDeduction: qldFirstHomeDeduction,
     NSW_TRANSFER: NSW_TRANSFER, nswTransferDuty: nswTransferDuty,
