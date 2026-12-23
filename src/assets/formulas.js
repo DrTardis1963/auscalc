@@ -670,6 +670,39 @@
     return r;
   }
 
+  // ACT Revenue Office conveyance duty, non-commercial property, transactions from 1 July 2025 (the
+  // table still in force for 2026-27; checked against the ACT calculator for a 23 Dec 2026 contract).
+  // Per $100 or part. Over $1,455,000 a flat $4.54 per $100 of the whole value. The Home Buyer
+  // Concession Scheme makes duty nil from 1 July 2026 with no income test and no value cap.
+  var ACT_TRANSFER = {
+    owner: [[1455000, 0, 4.54, true], [1000000, 33958, 6.40], [750000, 19208, 5.90], [500000, 8408, 4.32],
+      [300000, 1608, 3.40], [260000, 728, 2.20], [0, 0, 0.28]],
+    other: [[1455000, 0, 4.54, true], [1000000, 36950, 6.40], [750000, 22200, 5.90], [500000, 11400, 4.32],
+      [300000, 4600, 3.40], [200000, 2400, 2.20], [0, 0, 1.20]]
+  };
+
+  // opts: { owner: bool (eligible owner-occupier), hbcs: bool (Home Buyer Concession Scheme) }
+  function actStampDuty(value, opts) {
+    var o = opts || {}, v = Math.max(0, value || 0), table = o.owner ? ACT_TRANSFER.owner : ACT_TRANSFER.other, b;
+    for (var i = 0; i < table.length; i++) {
+      var t = table[i];
+      if (v > t[0] || t[0] === 0) {
+        var over = t[3] ? v : v - t[0];
+        b = { from: t[3] ? 0 : t[0], base: t[1], rate: t[2], whole: !!t[3], lots: Math.ceil(Math.max(0, over) / 100 - 1e-9) };
+        break;
+      }
+    }
+    var general = round2(b.base + b.lots * b.rate);
+    var r = { value: v, owner: !!o.owner, bands: b, general: general, duty: general, concession: false };
+    if (o.owner && o.hbcs) { r.duty = 0; r.concession = true; }
+    if (!o.owner) {   // what the same purchase would cost as an owner-occupier, for comparison
+      r.ownerDuty = actStampDuty(v, { owner: true }).duty;
+    }
+    r.saving = round2(r.general - r.duty);
+    r.effectiveRate = v ? r.duty / v : 0;
+    return r;
+  }
+
   // ---- Drive-away price for a new car --------------------------------------
   // o: { state, price, options, delivery, dutyOnDelivery, dutyOpts, rego (12 months incl. CTP), other }
   function driveaway(o) {
@@ -714,6 +747,7 @@
     SA_TRANSFER: SA_TRANSFER, saStampDuty: saStampDuty,
     TAS_TRANSFER: TAS_TRANSFER, tasTransferDuty: tasTransferDuty,
     NT_TRANSFER: NT_TRANSFER, ntStampDuty: ntStampDuty,
+    ACT_TRANSFER: ACT_TRANSFER, actStampDuty: actStampDuty,
     REGO: REGO, qldDutiableValue: qldDutiableValue, qldDuty: qldDuty, qldRego: qldRego, driveaway: driveaway,
     QLD_TRANSFER: QLD_TRANSFER, qldTransferDuty: qldTransferDuty, qldFirstHomeDeduction: qldFirstHomeDeduction,
     NSW_TRANSFER: NSW_TRANSFER, nswTransferDuty: nswTransferDuty,

@@ -137,6 +137,23 @@ eq("nt 0", nt(0).duty, 0);
 eq("nt house and land 600k", nt(600000, { houseAndLand: true }).duty, 0);
 eq("nt house and land saving", nt(600000, { houseAndLand: true }).saving, 29700);
 
+// act stamp duty: the 650,050 and 1.6m figures were read off the ACT Revenue Office's calculator
+const actP = (v, o) => C.actStampDuty(v, o);
+eq("act 650,050 investment", actP(650050).duty, 17884.32);
+eq("act 650,050 owner", actP(650050, { owner: true }).duty, 14892.32);
+eq("act 1.6m owner", actP(1600000, { owner: true }).duty, 72640);
+eq("act 1.6m investment", actP(1600000).duty, 72640);
+eq("act 1.6m home buyer concession", actP(1600000, { owner: true, hbcs: true }).duty, 0);
+eq("act owner 250k", actP(250000, { owner: true }).duty, 700);
+eq("act owner 250,050 rounds up", actP(250050, { owner: true }).duty, 700.28);
+// each band meets the next: the top of one band equals the base of the next
+[[260000, 728], [300000, 1608], [500000, 8408], [750000, 19208], [1000000, 33958]]
+  .forEach(([v, want]) => eq(`act owner ${v}`, actP(v, { owner: true }).duty, want));
+[[200000, 2400], [300000, 4600], [500000, 11400], [750000, 22200], [1000000, 36950]]
+  .forEach(([v, want]) => eq(`act other ${v}`, actP(v).duty, want));
+eq("act owner 1,455,000", actP(1455000, { owner: true }).duty, 63078);
+eq("act concession needs owner", actP(800000, { hbcs: true }).duty, actP(800000).duty);
+
 // gst page
 eq("gst add", C.gst(250, "add").incGst, 275);
 eq("gst remove", C.gst(99, "remove").gst, 9);
