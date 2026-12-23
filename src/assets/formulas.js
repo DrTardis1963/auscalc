@@ -639,6 +639,37 @@
     return r;
   }
 
+  // Territory Revenue Office (NT) conveyance duty. Up to $525,000: D = 0.06571441 V^2 + 15 V, where
+  // V is the value in thousands. Then a flat share of the whole value: 4.95% above $525,000, 5.75%
+  // from $3m, 5.95% from $5m. The TRO calculator rounds duty down to the nearest 5 cents (checked
+  // against it at $350,000, $350,555, $401,234, $500,000, $525,000, $600,000, $3m, $4m, $5m, $6m).
+  // House and land packages bought from a builder, contracts 1 Jul 2022 to 30 Jun 2027, are exempt.
+  var NT_TRANSFER = {
+    a: 0.06571441, b: 15, formulaTop: 525000,
+    flat: [[5000000, 5.95], [3000000, 5.75], [525000, 4.95]],
+    packageExemptionEnds: "30 June 2027"
+  };
+
+  function ntStampDuty(value, opts) {
+    var o = opts || {}, v = Math.max(0, value || 0), raw, how;
+    if (v > NT_TRANSFER.formulaTop) {
+      for (var i = 0; i < NT_TRANSFER.flat.length; i++) {
+        var t = NT_TRANSFER.flat[i];
+        if (v >= t[0] || (t[0] === NT_TRANSFER.formulaTop && v > t[0])) { raw = v * t[1] / 100; how = { kind: "flat", rate: t[1] }; break; }
+      }
+    } else {
+      var k = v / 1000;
+      raw = NT_TRANSFER.a * k * k + NT_TRANSFER.b * k;
+      how = { kind: "formula", v: k };
+    }
+    var general = Math.floor(raw * 20 + 1e-6) / 20;
+    var r = { value: v, general: round2(general), how: how, duty: round2(general), exempt: false };
+    if (o.houseAndLand) { r.duty = 0; r.exempt = true; }
+    r.saving = round2(r.general - r.duty);
+    r.effectiveRate = v ? r.duty / v : 0;
+    return r;
+  }
+
   // ---- Drive-away price for a new car --------------------------------------
   // o: { state, price, options, delivery, dutyOnDelivery, dutyOpts, rego (12 months incl. CTP), other }
   function driveaway(o) {
@@ -682,6 +713,7 @@
     WA_TRANSFER: WA_TRANSFER, waTransferDuty: waTransferDuty,
     SA_TRANSFER: SA_TRANSFER, saStampDuty: saStampDuty,
     TAS_TRANSFER: TAS_TRANSFER, tasTransferDuty: tasTransferDuty,
+    NT_TRANSFER: NT_TRANSFER, ntStampDuty: ntStampDuty,
     REGO: REGO, qldDutiableValue: qldDutiableValue, qldDuty: qldDuty, qldRego: qldRego, driveaway: driveaway,
     QLD_TRANSFER: QLD_TRANSFER, qldTransferDuty: qldTransferDuty, qldFirstHomeDeduction: qldFirstHomeDeduction,
     NSW_TRANSFER: NSW_TRANSFER, nswTransferDuty: nswTransferDuty,
