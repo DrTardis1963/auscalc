@@ -128,6 +128,15 @@ eq("tas 800k", tas(800000).duty, 31185);
 eq("tas foreign 600k surcharge", tas(600000, { foreign: true }).surcharge, 48000);
 eq("tas foreign 600k total", tas(600000, { foreign: true }).total, 70497.5);
 
+// nt stamp duty: every expected value below was read off the Territory Revenue Office's own calculator
+const nt = (v, o) => C.ntStampDuty(v, o);
+[[350000, 13300], [350555, 13333.85], [401234, 16597.75], [500000, 23928.6], [525000, 25987.5],
+  [600000, 29700], [3000000, 172500], [4000000, 230000], [5000000, 297500], [6000000, 357000]]
+  .forEach(([v, want]) => eq(`nt ${v}`, nt(v).duty, want, 0.001));
+eq("nt 0", nt(0).duty, 0);
+eq("nt house and land 600k", nt(600000, { houseAndLand: true }).duty, 0);
+eq("nt house and land saving", nt(600000, { houseAndLand: true }).saving, 29700);
+
 // gst page
 eq("gst add", C.gst(250, "add").incGst, 275);
 eq("gst remove", C.gst(99, "remove").gst, 9);
