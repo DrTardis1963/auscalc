@@ -1,0 +1,102 @@
+<!--{"title": "VIC Stamp Duty Calculator: Land Transfer Duty on Property", "short": "VIC stamp duty on property", "description": "Victorian stamp duty on a home or land: general rates, the home buyer concession, first home buyer exemption and foreign buyer duty.", "card": "Land transfer duty on a house or land in Victoria, with first home buyer exemption.", "order": 2, "updated": "22 December 2026"}-->
+<h1>Victoria stamp duty calculator for property</h1>
+<p class="lede">Land transfer duty, usually called stamp duty, is the tax you pay when you buy a house, unit or land in Victoria. Enter the price and how you'll use the property and this works out the duty with the State Revenue Office's rates, the home buyer concession, the first home buyer exemption and foreign purchaser duty.</p>
+<p class="updated">Updated 22 December 2026. Rates checked against the State Revenue Office Victoria. Buying a car instead? See the <a href="/car-stamp-duty-vic/">VIC car stamp duty calculator</a>.</p>
+
+<div class="calc-card">
+<form class="calc" id="td">
+  <label>Price <small>what you pay, or the market value if that is higher</small>
+    <input type="number" name="value" value="600000" min="0" step="1000" inputmode="numeric">
+  </label>
+  <label class="wide">What are you buying?
+    <select name="use">
+      <option value="first" selected>My first home, to live in</option>
+      <option value="home">A home to live in (I have owned a home before)</option>
+      <option value="investment">An investment, holiday home or other property</option>
+    </select>
+  </label>
+  <label class="wide check"><input type="checkbox" name="foreign"> A buyer is a foreign purchaser (not an Australian citizen or permanent resident)</label>
+</form>
+<div class="result" id="td-out" aria-live="polite"></div>
+</div>
+{{ad}}
+
+<h2>Victorian land transfer duty rates</h2>
+<p>These general rates apply to contracts from 1 July 2021. Unlike NSW, Victoria doesn't index its thresholds each year.</p>
+<div class="table-wrap"><table class="ex">
+<thead><tr><th>Dutiable value</th><th>Duty</th></tr></thead>
+<tbody>
+<tr><td>$0 – $25,000</td><td>1.4% of the value</td></tr>
+<tr><td>$25,001 – $130,000</td><td>$350 plus 2.4% of the value over $25,000</td></tr>
+<tr><td>$130,001 – $960,000</td><td>$2,870 plus 6% of the value over $130,000</td></tr>
+<tr><td>$960,001 – $2,000,000</td><td>5.5% of the whole value</td></tr>
+<tr><td>Over $2,000,000</td><td>$110,000 plus 6.5% of the value over $2,000,000</td></tr>
+</tbody></table></div>
+<p>Note the band from $960,000: duty there is 5.5% of the whole price, not just the part above the threshold.</p>
+
+<h2>Home buyer concession (up to $550,000)</h2>
+<p>If you buy a home to live in as your principal place of residence for $550,000 or less, you pay a lower rate between $130,000 and $440,000:</p>
+<div class="table-wrap"><table class="ex">
+<thead><tr><th>Dutiable value</th><th>Duty</th></tr></thead>
+<tbody>
+<tr><td>$0 – $25,000</td><td>1.4% of the value</td></tr>
+<tr><td>$25,001 – $130,000</td><td>$350 plus 2.4% of the value over $25,000</td></tr>
+<tr><td>$130,001 – $440,000</td><td>$2,870 plus 5% of the value over $130,000</td></tr>
+<tr><td>$440,001 – $550,000</td><td>$18,370 plus 6% of the value over $440,000</td></tr>
+<tr><td>Over $550,000</td><td>No concession: general rates</td></tr>
+</tbody></table></div>
+
+<h2>First home buyers</h2>
+<ul>
+<li><strong>Up to $600,000:</strong> no duty.</li>
+<li><strong>$600,001 to $750,000:</strong> a reduced amount. This calculator doesn't work out that amount: it shows the full duty, which is the most you'd pay, and the SRO's own calculator gives the exact figure.</li>
+<li><strong>Over $750,000:</strong> the general rates.</li>
+</ul>
+<p>At least one buyer must live in the home as their principal place of residence for 12 continuous months, starting within 12 months of settlement. For vacant land, you move in by the earlier of 12 months after the occupancy certificate is issued or 36 months after settlement.</p>
+
+<h2>Worked examples</h2>
+<ul>
+<li><strong>$500,000 home to live in:</strong> $18,370 + 6% × $60,000 = <strong>$21,970</strong>, against $25,070 at the general rate.</li>
+<li><strong>$600,000 first home:</strong> <strong>no duty</strong>, a saving of $31,070.</li>
+<li><strong>$800,000:</strong> $2,870 + 6% × $670,000 = <strong>$43,070</strong>.</li>
+<li><strong>$1,200,000:</strong> 5.5% × $1,200,000 = <strong>$66,000</strong>.</li>
+<li><strong>$800,000 bought by a foreign purchaser:</strong> $43,070 duty plus 8% foreign purchaser additional duty ($64,000), <strong>$107,070</strong> in all.</li>
+</ul>
+
+<h2>What the duty is charged on</h2>
+<p>Duty is worked out on the dutiable value: usually the price you paid, or the market value if that is more.</p>
+
+<h2>What this leaves out</h2>
+<ul>
+<li>The exact first home buyer reduced amount between $600,000 and $750,000.</li>
+<li>The off-the-plan concession, which can lower duty on homes bought before they are finished.</li>
+<li>Pensioner and concession cardholder reductions, and transfers between spouses or family.</li>
+</ul>
+
+<p class="sources">Sources: State Revenue Office Victoria, <a href="https://www.sro.vic.gov.au/rates-taxes-duties-and-levies/general-land-transfer-duty-property-current-rates">general land transfer duty rates</a> (contracts from 1 July 2021), <a href="https://sro.vic.gov.au/principal-place-residence-current-rates">principal place of residence current rates</a> (updated 11 December 2025), <a href="https://sro.vic.gov.au/fhbduty">first home buyer duty exemption or concession</a> and <a href="https://sro.vic.gov.au/buying-property/land-transfer-stamp-duty/understanding-land-transfer-stamp-duty">understanding land transfer duty</a> (8% foreign purchaser additional duty). Checked 22 December 2026.</p>
+
+<script>
+Calc.ui("td", function (v) {
+  var value = isFinite(v.value) ? v.value : 0;
+  var r = Calc.vicTransferDuty(value, { use: v.use, foreign: v.foreign });
+  var m = Calc.fmt.money, m0 = Calc.fmt.money0, b = r.bands, pct = function (x) { return (x * 100).toFixed(1).replace(/\.0$/, "") + "%"; };
+  var names = { general: "General rate", ppr: "Home buyer concession (principal place of residence)", first: "First home buyer exemption" };
+  var rows = [[r.firstHome === "concession" ? "Full duty (the most you'd pay)" : "Land transfer duty", m(r.duty), true], ["Rate used", names[r.rateUsed]]];
+  if (r.rateUsed !== "first") {
+    rows.push(["Working", b.wholeRate ? pct(b.wholeRate) + " of the whole value" :
+      (b.from ? m0(b.base) + " + " : "") + pct(b.rate) + (b.from ? " of the value over " + m0(b.from) : " of the value")]);
+  }
+  if (r.saving > 0) { rows.push(["Without a concession", m(r.general)]); rows.push(["You save", m(r.saving)]); }
+  if (v.foreign) { rows.push(["Foreign purchaser additional duty (8%)", m(r.fpad)]); rows.push(["Total duty", m(r.total), true]); }
+  rows.push(["Share of the price", Calc.fmt.pct(r.effectiveRate, 2)]);
+  var html = Calc.table(rows), note = "";
+  if (r.firstHome === "concession")
+    note = "Between $600,000 and $750,000 first home buyers pay a reduced amount, falling to nothing at $600,000. The figure above is the full duty, the most you'd pay. The SRO's own calculator gives the exact amount.";
+  else if (r.firstHome === "over")
+    note = "Over $750,000 first home buyers get no duty reduction, so the general rates apply.";
+  else if (v.use === "home" && value > 550000)
+    note = "The home buyer concession stops at $550,000, so this price pays the general rates.";
+  if (note) html += '<p class="callout">' + note + "</p>";
+  return html;
+});
+</script>
