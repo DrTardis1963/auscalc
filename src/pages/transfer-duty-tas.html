@@ -1,0 +1,69 @@
+<!--{"title": "Tasmania Stamp Duty Calculator: Property Transfer Duty", "short": "TAS stamp duty on property", "description": "Tasmanian property transfer duty on a home or land, with the 8% foreign investor surcharge and what changed for first home buyers in 2026.", "card": "Stamp duty on a house or land in Tasmania, with the foreign surcharge.", "order": 2, "updated": "23 December 2026"}-->
+<h1>Tasmania stamp duty calculator for property</h1>
+<p class="lede">Property transfer duty (stamp duty) is the tax you pay when you buy a house, unit or land in Tasmania. Enter the price and this works out the duty with the State Revenue Office's rates, and the foreign investor surcharge if it applies.</p>
+<p class="updated">Updated 23 December 2026. Rates checked against the State Revenue Office of Tasmania. Buying a car instead? See the <a href="/car-stamp-duty-tas/">Tasmania car stamp duty calculator</a>.</p>
+
+<div class="calc-card">
+<form class="calc" id="td">
+  <label>Price <small>what you pay, or the market value if that is higher</small>
+    <input type="number" name="value" value="600000" min="0" step="1000" inputmode="numeric">
+  </label>
+  <label class="wide check"><input type="checkbox" name="foreign"> The buyer is a foreign person (not an Australian citizen or permanent resident)</label>
+</form>
+<div class="result" id="td-out" aria-live="polite"></div>
+</div>
+{{ad}}
+
+<h2>Tasmanian property transfer duty rates</h2>
+<p>Tasmania charges the same rates for a home, an investment or land. Duty is per $100 "or part", so the amount over each threshold is rounded up to the next whole $100. The least you pay is $50.</p>
+<div class="table-wrap"><table class="ex">
+<thead><tr><th>Dutiable value</th><th>Duty</th></tr></thead>
+<tbody>
+<tr><td>Up to $3,000</td><td>$50</td></tr>
+<tr><td>$3,001 – $25,000</td><td>$50 plus $1.75 per $100 over $3,000</td></tr>
+<tr><td>$25,001 – $75,000</td><td>$435 plus $2.25 per $100 over $25,000</td></tr>
+<tr><td>$75,001 – $200,000</td><td>$1,560 plus $3.50 per $100 over $75,000</td></tr>
+<tr><td>$200,001 – $375,000</td><td>$5,935 plus $4.00 per $100 over $200,000</td></tr>
+<tr><td>$375,001 – $725,000</td><td>$12,935 plus $4.25 per $100 over $375,000</td></tr>
+<tr><td>Over $725,000</td><td>$27,810 plus $4.50 per $100 over $725,000</td></tr>
+</tbody></table></div>
+
+<h2>First home buyers</h2>
+<p>From 18 February 2024, first home buyers of an established home worth $750,000 or less paid no transfer duty. The State Revenue Office gives <strong>30 June 2026</strong> as the last settlement date for that exemption, and we found no extension. So a first home that settles after 30 June 2026 pays the full rates above, and this calculator uses them.</p>
+<p>First home buyers of a new home may still get the First Home Owner Grant, which is separate from duty. Check your eligibility with the State Revenue Office.</p>
+
+<h2>Worked examples</h2>
+<ul>
+<li><strong>$600,000:</strong> $12,935 + 2,250 × $4.25 = <strong>$22,497.50</strong>.</li>
+<li><strong>$500,000:</strong> $12,935 + 1,250 × $4.25 = <strong>$18,247.50</strong>.</li>
+<li><strong>$800,000:</strong> $27,810 + 750 × $4.50 = <strong>$31,185</strong>.</li>
+<li><strong>$600,050:</strong> the $225,050 over $375,000 counts as 2,251 lots of $100, so $22,501.75.</li>
+<li><strong>$600,000 home bought by a foreign person:</strong> $22,497.50 duty plus the 8% surcharge ($48,000), <strong>$70,497.50</strong> in all.</li>
+</ul>
+
+<h2>Foreign buyers</h2>
+<p>A foreign person buying residential property in Tasmania pays the foreign investor duty surcharge of 8% of the value they buy, on top of transfer duty. Primary production land has a lower 1.5% surcharge, which this calculator doesn't cover. It assumes the foreign buyer buys the whole property.</p>
+
+<h2>What this leaves out</h2>
+<ul>
+<li>The first home buyer exemption for settlements up to 30 June 2026.</li>
+<li>The 50% concession for eligible pensioners downsizing to a new home, and other 50% reductions.</li>
+<li>Transfers between partners, after a relationship breakdown, or of farmland to relatives.</li>
+<li>Joint purchases with a foreign buyer, where the surcharge applies to their share.</li>
+</ul>
+
+<p class="sources">Sources: State Revenue Office of Tasmania, <a href="https://www.sro.tas.gov.au/property-transfer-duties/rates-of-duty">rates of duty</a>, <a href="https://www.sro.tas.gov.au/property-transfer-duties/concessions-exemptions/first-home-buyers-of-established-homes-duty-relief">first home buyers of established homes duty relief</a> and <a href="https://www.sro.tas.gov.au/property-transfer-duties/foreign-investor-duty-surcharge/rates-of-surcharge">foreign investor duty surcharge</a>. Checked 23 December 2026.</p>
+
+<script>
+Calc.ui("td", function (v) {
+  var value = isFinite(v.value) ? v.value : 0;
+  var r = Calc.tasTransferDuty(value, { foreign: v.foreign });
+  var m = Calc.fmt.money, m0 = Calc.fmt.money0, n = Calc.fmt.num, b = r.bands;
+  var rows = [["Transfer duty", m(r.duty), true]];
+  if (r.minimum) rows.push(["Working", "Minimum duty of $50"]);
+  else rows.push(["Working", m0(b.base) + " + " + n(b.lots, 0) + " lots of $100 over " + m0(b.from) + " × $" + b.rate.toFixed(2)]);
+  if (v.foreign) { rows.push(["Foreign investor surcharge (8%)", m(r.surcharge)]); rows.push(["Total duty", m(r.total), true]); }
+  rows.push(["Share of the price", Calc.fmt.pct(r.effectiveRate, 2)]);
+  return Calc.table(rows);
+});
+</script>

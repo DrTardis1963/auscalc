@@ -615,6 +615,30 @@
     return r;
   }
 
+  // SRO Tasmania: property transfer duty, transfers from 21 October 2013. Per $100 or part over
+  // the threshold; $50 minimum. First home buyers of established homes were exempt up to $750,000
+  // for settlements from 18 Feb 2024 to 30 June 2026; that has ended, so no first home relief here.
+  var TAS_TRANSFER = {
+    general: [[725000, 27810, 4.5], [375000, 12935, 4.25], [200000, 5935, 4.0], [75000, 1560, 3.5],
+      [25000, 435, 2.25], [3000, 50, 1.75]],
+    minimum: 50,
+    surcharge: 0.08   // foreign investor duty surcharge, residential property (from 1 April 2020)
+  };
+
+  function tasTransferDuty(value, opts) {
+    var o = opts || {}, v = Math.max(0, value || 0), b = { from: 0, base: TAS_TRANSFER.minimum, rate: 0, lots: 0 };
+    for (var i = 0; i < TAS_TRANSFER.general.length; i++) {
+      var t = TAS_TRANSFER.general[i];
+      if (v > t[0]) { b = { from: t[0], base: t[1], rate: t[2], lots: Math.ceil((v - t[0]) / 100 - 1e-9) }; break; }
+    }
+    var duty = round2(Math.max(TAS_TRANSFER.minimum, b.base + b.lots * b.rate));
+    var r = { value: v, bands: b, duty: duty, minimum: b.rate === 0 };
+    r.surcharge = o.foreign ? round2(v * TAS_TRANSFER.surcharge) : 0;
+    r.total = round2(r.duty + r.surcharge);
+    r.effectiveRate = v ? r.total / v : 0;
+    return r;
+  }
+
   // ---- Drive-away price for a new car --------------------------------------
   // o: { state, price, options, delivery, dutyOnDelivery, dutyOpts, rego (12 months incl. CTP), other }
   function driveaway(o) {
@@ -657,6 +681,7 @@
     VIC_TRANSFER: VIC_TRANSFER, vicTransferDuty: vicTransferDuty,
     WA_TRANSFER: WA_TRANSFER, waTransferDuty: waTransferDuty,
     SA_TRANSFER: SA_TRANSFER, saStampDuty: saStampDuty,
+    TAS_TRANSFER: TAS_TRANSFER, tasTransferDuty: tasTransferDuty,
     REGO: REGO, qldDutiableValue: qldDutiableValue, qldDuty: qldDuty, qldRego: qldRego, driveaway: driveaway,
     QLD_TRANSFER: QLD_TRANSFER, qldTransferDuty: qldTransferDuty, qldFirstHomeDeduction: qldFirstHomeDeduction,
     NSW_TRANSFER: NSW_TRANSFER, nswTransferDuty: nswTransferDuty,

@@ -116,6 +116,18 @@ eq("sa 650k first established", sa(650000, { use: "firstEstablished" }).duty, 29
 eq("sa 650k foreign", sa(650000, { foreign: true }).total, 75080);
 eq("sa 5k", sa(5000).duty, 50);
 
+// tas transfer duty
+const tas = (v, o) => C.tasTransferDuty(v, o);
+[[2000, 50], [3000, 50], [25000, 435], [75000, 1560], [200000, 5935], [375000, 12935], [725000, 27810]]
+  .forEach(([v, want]) => eq(`tas ${v}`, tas(v).duty, want));
+eq("tas 500k", tas(500000).duty, 18247.5);
+eq("tas 600k", tas(600000).duty, 22497.5);
+eq("tas 600,050 rounds up", tas(600050).duty, 22501.75);
+eq("tas 750k", tas(750000).duty, 28935);
+eq("tas 800k", tas(800000).duty, 31185);
+eq("tas foreign 600k surcharge", tas(600000, { foreign: true }).surcharge, 48000);
+eq("tas foreign 600k total", tas(600000, { foreign: true }).total, 70497.5);
+
 // gst page
 eq("gst add", C.gst(250, "add").incGst, 275);
 eq("gst remove", C.gst(99, "remove").gst, 9);
