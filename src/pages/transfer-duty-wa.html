@@ -1,0 +1,92 @@
+<!--{"title": "WA Stamp Duty Calculator 2026: Transfer Duty on Property", "short": "WA stamp duty on property", "description": "WA transfer (stamp) duty on a home or land, with the first home owner rate from 7 May 2026 (nil to $600,000) and foreign transfer duty.", "card": "Transfer duty on a house or land in WA, with the first home owner rate.", "order": 2, "updated": "23 December 2026"}-->
+<h1>WA stamp duty calculator for property</h1>
+<p class="lede">Transfer duty, still called stamp duty, is the tax you pay when you buy a house, unit or land in Western Australia. Enter the price and how you'll use the property and this works out the duty with RevenueWA's rates, including the first home owner rate that changed on 7 May 2026.</p>
+<p class="updated">Updated 23 December 2026. Rates checked against RevenueWA. Buying a car instead? See the <a href="/car-stamp-duty-wa/">WA car stamp duty calculator</a>.</p>
+
+<div class="calc-card">
+<form class="calc" id="td">
+  <label>Price <small>what you pay, or the market value if that is higher</small>
+    <input type="number" name="value" value="650000" min="0" step="1000" inputmode="numeric">
+  </label>
+  <label class="wide">What are you buying?
+    <select name="use">
+      <option value="first" selected>My first home (house or unit)</option>
+      <option value="firstLand">Vacant land to build my first home on</option>
+      <option value="home">A home to live in (I have owned a home before)</option>
+      <option value="investment">An investment, holiday home or other property</option>
+    </select>
+  </label>
+  <label class="wide check"><input type="checkbox" name="foreign"> A buyer is a foreign person (not an Australian citizen or permanent resident)</label>
+</form>
+<div class="result" id="td-out" aria-live="polite"></div>
+</div>
+{{ad}}
+
+<h2>WA general transfer duty rates</h2>
+<p>Duty is charged per $100 "or part thereof", so the amount over each threshold is rounded up to the next whole $100.</p>
+<div class="table-wrap"><table class="ex">
+<thead><tr><th>Dutiable value</th><th>Duty</th></tr></thead>
+<tbody>
+<tr><td>$0 – $120,000</td><td>$1.90 per $100</td></tr>
+<tr><td>$120,001 – $150,000</td><td>$2,280 plus $2.85 per $100 over $120,000</td></tr>
+<tr><td>$150,001 – $360,000</td><td>$3,135 plus $3.80 per $100 over $150,000</td></tr>
+<tr><td>$360,001 – $725,000</td><td>$11,115 plus $4.75 per $100 over $360,000</td></tr>
+<tr><td>Over $725,000</td><td>$28,453 plus $5.15 per $100 over $725,000</td></tr>
+</tbody></table></div>
+<p><strong>Residential rate:</strong> a home you'll live in that is worth $200,000 or less pays $1.50 per $100 up to $120,000, then $1,800 plus $4.04 per $100 over $120,000.</p>
+
+<h2>First home owner rate (from 7 May 2026)</h2>
+<p>For agreements entered into on or after 7 May 2026, an eligible first home buyer pays:</p>
+<div class="table-wrap"><table class="ex">
+<thead><tr><th></th><th>No duty up to</th><th>Then, up to the cap</th><th>Cap</th></tr></thead>
+<tbody>
+<tr><td>Home</td><td>$600,000</td><td>$16.15 per $100 over $600,000</td><td>$800,000</td></tr>
+<tr><td>Vacant land</td><td>$450,000</td><td>$20.14 per $100 over $450,000</td><td>$550,000</td></tr>
+</tbody></table></div>
+<p>Above the cap, the general rates apply. Before 7 May 2026 the limits were lower ($500,000 nil for a home, capped at $700,000 in Perth and Peel and $750,000 elsewhere), so check your agreement date. The rate goes by the date you sign, not the settlement date. You must be eligible for the First Home Owner Grant, though you no longer have to be under the grant's value cap.</p>
+
+<h2>Worked examples</h2>
+<ul>
+<li><strong>$650,000 first home:</strong> 500 lots of $100 over $600,000 × $16.15 = <strong>$8,075</strong>, against $24,890 at the general rate, a saving of $16,815.</li>
+<li><strong>$650,000 investment:</strong> $11,115 + 2,900 × $4.75 = <strong>$24,890</strong>.</li>
+<li><strong>$900,000:</strong> $28,453 + 1,750 × $5.15 = <strong>$37,465.50</strong>.</li>
+<li><strong>$500,000 vacant land for a first home:</strong> 500 × $20.14 = <strong>$10,070</strong>.</li>
+<li><strong>$180,000 home to live in:</strong> $1,800 + 600 × $4.04 = <strong>$4,224</strong> at the residential rate.</li>
+<li><strong>$650,000 bought by a foreign person:</strong> $24,890 duty plus 7% foreign transfer duty ($45,500), <strong>$70,390</strong> in all.</li>
+</ul>
+
+<h2>Foreign buyers</h2>
+<p>A foreign person buying residential land in WA pays foreign transfer duty of 7% of the dutiable value on top of transfer duty. When a foreign person buys jointly with an Australian, the 7% applies to the foreign buyer's share. This calculator assumes the whole property is bought by the foreign buyer.</p>
+
+<h2>What this leaves out</h2>
+<ul>
+<li>The off-the-plan concession, extended to 30 June 2028.</li>
+<li>Joint purchases with a foreign buyer, where only their share pays the 7%.</li>
+<li>Pensioner concessions and transfers between family members.</li>
+</ul>
+
+<p class="sources">Sources: Western Australian Government, <a href="https://www.wa.gov.au/organisation/department-of-treasury-and-finance/transfer-duty-assessment">transfer duty assessment</a> (general and residential rates, updated 30 July 2026), <a href="https://www.wa.gov.au/system/files/2026-08/first-home-owner-rate-fact-sheet.pdf">first home owner rate fact sheet</a> (August 2026; rates by agreement date and the 7% foreign transfer duty example) and the <a href="https://www.wa.gov.au/government/announcements/2026-27-housing-taxation-package">2026-27 Housing Taxation Package</a>. Checked 23 December 2026.</p>
+
+<script>
+Calc.ui("td", function (v) {
+  var value = isFinite(v.value) ? v.value : 0;
+  var r = Calc.waTransferDuty(value, { use: v.use, foreign: v.foreign });
+  var m = Calc.fmt.money, m0 = Calc.fmt.money0, n = Calc.fmt.num, b = r.bands;
+  var names = { general: "General rate", residential: "Residential rate (home worth $200,000 or less)",
+    first: "First home owner rate", firstNil: "First home owner rate: no duty" };
+  var rows = [["Transfer duty", m(r.duty), true], ["Rate used", names[r.rateUsed]]];
+  if (b && b.rate) rows.push(["Working", (b.base ? m0(b.base) + " + " : "") + n(b.lots, 0) + " lots of $100" + (b.from ? " over " + m0(b.from) : "") + " × $" + b.rate.toFixed(2)]);
+  if (r.saving > 0) { rows.push(["Without a concession", m(r.general)]); rows.push(["You save", m(r.saving)]); }
+  if (v.foreign) { rows.push(["Foreign transfer duty (7%)", m(r.foreignDuty)]); rows.push(["Total duty", m(r.total), true]); }
+  rows.push(["Share of the price", Calc.fmt.pct(r.effectiveRate, 2)]);
+  var html = Calc.table(rows), note = "";
+  if (v.foreign && (v.use === "first" || v.use === "firstLand"))
+    note = "The first home owner rate needs eligibility for the First Home Owner Grant, which a foreign buyer on their own doesn't have, so this uses the general rate.";
+  else if (r.limits && r.rateUsed === "general")
+    note = "Above the " + m0(r.limits.cap) + " cap the first home owner rate no longer applies, so this is the general rate.";
+  else if (v.use === "home" && value > 200000)
+    note = "The residential rate stops at $200,000, so this price pays the general rates.";
+  if (note) html += '<p class="callout">' + note + "</p>";
+  return html;
+});
+</script>

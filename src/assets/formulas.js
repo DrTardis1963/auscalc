@@ -537,6 +537,58 @@
     return r;
   }
 
+  // ---- WA transfer duty (RevenueWA) -----------------------------------------
+  // "$x per $100 or part thereof": the amount over a threshold is rounded UP to a whole $100.
+  // [from, base, $ per $100 over `from`]
+  var WA_TRANSFER = {
+    general: [[725000, 28453, 5.15], [360000, 11115, 4.75], [150000, 3135, 3.80], [120000, 2280, 2.85], [0, 0, 1.90]],
+    // Residential rate: principal place of residence (or WA business asset) worth $200,000 or less.
+    residential: [[120000, 1800, 4.04], [0, 0, 1.50]], residentialLimit: 200000,
+    // First home owner rate, agreements from 7 May 2026: nil up to `nil`, then `rate` per $100 or
+    // part over `nil`, up to `cap`; above the cap the general rate applies.
+    firstHome: { nil: 600000, cap: 800000, rate: 16.15 },
+    firstLand: { nil: 450000, cap: 550000, rate: 20.14 },
+    foreign: 0.07   // foreign transfer duty, residential land
+  };
+
+  function waLots(over) { return Math.ceil(Math.max(0, over) / 100 - 1e-9); }
+
+  function waBands(bands, v) {
+    for (var i = 0; i < bands.length; i++) {
+      var b = bands[i];
+      if (v > b[0] || b[0] === 0) {
+        var lots = waLots(v - b[0]);
+        return { duty: round2(b[1] + lots * b[2]), from: b[0], base: b[1], rate: b[2], lots: lots };
+      }
+    }
+  }
+
+  // use: "investment" | "home" (to live in, owned before) | "first" (first home) | "firstLand"
+  function waTransferDuty(value, opts) {
+    var o = opts || {}, v = Math.max(0, value || 0), use = o.use || "investment", t = WA_TRANSFER;
+    // A sole foreign buyer can't get the first home owner rate (it needs grant eligibility).
+    if (o.foreign && (use === "first" || use === "firstLand")) use = "investment";
+    var g = waBands(t.general, v);
+    var r = { value: v, use: use, general: g.duty, bands: g, duty: g.duty, rateUsed: "general" };
+    if (use === "first" || use === "firstLand") {
+      var f = use === "firstLand" ? t.firstLand : t.firstHome;
+      r.limits = f;
+      if (v <= f.nil) { r.duty = 0; r.rateUsed = "firstNil"; r.bands = null; }
+      else if (v <= f.cap) {
+        var lots = waLots(v - f.nil);
+        r.duty = round2(lots * f.rate); r.rateUsed = "first";
+        r.bands = { from: f.nil, base: 0, rate: f.rate, lots: lots };
+      }
+    } else if (use === "home" && v <= t.residentialLimit) {
+      r.bands = waBands(t.residential, v); r.duty = r.bands.duty; r.rateUsed = "residential";
+    }
+    r.saving = round2(r.general - r.duty);
+    r.foreignDuty = o.foreign ? round2(v * t.foreign) : 0;
+    r.total = round2(r.duty + r.foreignDuty);
+    r.effectiveRate = v ? r.total / v : 0;
+    return r;
+  }
+
   // ---- Drive-away price for a new car --------------------------------------
   // o: { state, price, options, delivery, dutyOnDelivery, dutyOpts, rego (12 months incl. CTP), other }
   function driveaway(o) {
@@ -577,6 +629,7 @@
   var api = {
     RATES: RATES, SOLAR_YIELD: SOLAR_YIELD, CAR_DUTY: CAR_DUTY, carDuty: carDuty,
     VIC_TRANSFER: VIC_TRANSFER, vicTransferDuty: vicTransferDuty,
+    WA_TRANSFER: WA_TRANSFER, waTransferDuty: waTransferDuty,
     REGO: REGO, qldDutiableValue: qldDutiableValue, qldDuty: qldDuty, qldRego: qldRego, driveaway: driveaway,
     QLD_TRANSFER: QLD_TRANSFER, qldTransferDuty: qldTransferDuty, qldFirstHomeDeduction: qldFirstHomeDeduction,
     NSW_TRANSFER: NSW_TRANSFER, nswTransferDuty: nswTransferDuty,
