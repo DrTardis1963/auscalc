@@ -736,6 +736,42 @@
     return rows;
   }
 
+  // ---- Redundancy pay, notice and the tax-free part ----------------------------
+  // Fair Work Ombudsman, National Employment Standards: redundancy pay by whole years of continuous
+  // service ([at least years, weeks]) and minimum notice ([more than years, weeks]; 1 week for a
+  // year or less), plus a week's notice for over-45s with at least 2 years. ATO genuine
+  // redundancy tax-free limit: base + an amount per complete year of service, indexed each 1 July.
+  var REDUNDANCY = {
+    pay: [[10, 12], [9, 16], [8, 14], [7, 13], [6, 11], [5, 10], [4, 8], [3, 7], [2, 6], [1, 4]],
+    notice: [[5, 4], [3, 3], [1, 2]],
+    taxFree: { "2026-27": { base: 13598, perYear: 6801 }, "2025-26": { base: 13100, perYear: 6552 } }
+  };
+
+  // o: { years, months, weeklyPay (base rate for ordinary hours), over45, smallBusiness (fewer than
+  //      15 employees), underPensionAge, noticePaid (paid out instead of worked; default true), year }
+  function redundancy(o) {
+    var years = Math.max(0, Math.floor(o.years || 0)), months = Math.max(0, Math.min(11, Math.floor(o.months || 0)));
+    var service = years + months / 12, weekly = Math.max(0, o.weeklyPay || 0), i;
+    var payWeeks = 0;
+    if (!o.smallBusiness) {
+      for (i = 0; i < REDUNDANCY.pay.length; i++) if (years >= REDUNDANCY.pay[i][0]) { payWeeks = REDUNDANCY.pay[i][1]; break; }
+    }
+    var noticeWeeks = 1;
+    for (i = 0; i < REDUNDANCY.notice.length; i++) if (service > REDUNDANCY.notice[i][0]) { noticeWeeks = REDUNDANCY.notice[i][1]; break; }
+    var extraWeek = !!o.over45 && service >= 2;
+    if (extraWeek) noticeWeeks += 1;
+    var payAmount = round2(payWeeks * weekly), noticeAmount = round2(noticeWeeks * weekly);
+    var lim = REDUNDANCY.taxFree[o.year || "2026-27"];
+    var genuine = payWeeks > 0 && o.underPensionAge !== false;
+    var taxFreeLimit = genuine ? lim.base + lim.perYear * years : 0;
+    // Pay in lieu of notice counts towards the tax-free part; notice that is worked is ordinary wages.
+    var counted = round2(payAmount + (o.noticePaid === false ? 0 : noticeAmount));
+    var taxFree = genuine ? Math.min(counted, taxFreeLimit) : 0;
+    return { years: years, service: service, payWeeks: payWeeks, payAmount: payAmount, noticeWeeks: noticeWeeks,
+      extraWeek: extraWeek, noticeAmount: noticeAmount, total: counted, genuine: genuine,
+      taxFreeLimit: taxFreeLimit, taxFree: round2(taxFree), etp: round2(counted - taxFree) };
+  }
+
   // ---- Drive-away price for a new car --------------------------------------
   // o: { state, price, options, delivery, dutyOnDelivery, dutyOpts, rego (12 months incl. CTP), other }
   function driveaway(o) {
@@ -782,6 +818,7 @@
     NT_TRANSFER: NT_TRANSFER, ntStampDuty: ntStampDuty,
     ACT_TRANSFER: ACT_TRANSFER, actStampDuty: actStampDuty,
     propertyDutyAllStates: propertyDutyAllStates,
+    REDUNDANCY: REDUNDANCY, redundancy: redundancy,
     REGO: REGO, qldDutiableValue: qldDutiableValue, qldDuty: qldDuty, qldRego: qldRego, driveaway: driveaway,
     QLD_TRANSFER: QLD_TRANSFER, qldTransferDuty: qldTransferDuty, qldFirstHomeDeduction: qldFirstHomeDeduction,
     NSW_TRANSFER: NSW_TRANSFER, nswTransferDuty: nswTransferDuty,

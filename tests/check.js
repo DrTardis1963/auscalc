@@ -167,6 +167,28 @@ eq("hub firstNew 650k SA", propHub(650000, "firstNew").SA.duty, 0);
 eq("hub home 650k ACT owner rate", propHub(650000, "home").ACT.duty, C.actStampDuty(650000, { owner: true }).duty);
 eq("hub home 650k QLD", propHub(650000, "home").QLD.duty, C.qldTransferDuty(650000, { use: "home" }).duty);
 
+// redundancy pay (Fair Work NES tables, ATO 2026-27 tax-free limit)
+const red = o => C.redundancy(Object.assign({ weeklyPay: 1500, underPensionAge: true }, o));
+[[0, 0], [1, 4], [2, 6], [3, 7], [4, 8], [5, 10], [6, 11], [7, 13], [8, 14], [9, 16], [10, 12], [25, 12]]
+  .forEach(([y, w]) => eq(`redundancy weeks ${y}y`, red({ years: y }).payWeeks, w));
+eq("redundancy 11 months: none", red({ years: 0, months: 11 }).payWeeks, 0);
+eq("redundancy small business: none", red({ years: 5, smallBusiness: true }).payWeeks, 0);
+[[0, 6, 1], [1, 0, 1], [1, 1, 2], [3, 0, 2], [3, 1, 3], [5, 0, 3], [5, 1, 4], [12, 0, 4]]
+  .forEach(([y, m, w]) => eq(`notice ${y}y${m}m`, red({ years: y, months: m }).noticeWeeks, w));
+eq("notice over 45, 2 years: extra week", red({ years: 2, over45: true }).noticeWeeks, 3);
+eq("notice over 45, 1 year: no extra", red({ years: 1, months: 6, over45: true }).noticeWeeks, 2);
+const r6 = red({ years: 6, months: 3 });   // 11 weeks pay + 4 weeks notice at $1,500
+eq("redundancy 6y pay", r6.payAmount, 16500);
+eq("redundancy 6y notice", r6.noticeAmount, 6000);
+eq("redundancy 6y tax-free limit", r6.taxFreeLimit, 13598 + 6 * 6801);
+eq("redundancy 6y all tax-free", r6.taxFree, 22500);
+const r9 = red({ years: 9, weeklyPay: 4000 });   // 16 + 4 weeks = $80,000; limit 13,598 + 9 x 6,801 = 74,807
+eq("redundancy 9y limit", r9.taxFreeLimit, 74807);
+eq("redundancy 9y tax-free", r9.taxFree, 74807);
+eq("redundancy 9y etp", r9.etp, 5193);
+eq("redundancy notice worked: not in the payout", red({ years: 6, noticePaid: false }).total, 16500);
+eq("redundancy over pension age: no tax-free", red({ years: 5, underPensionAge: false }).taxFree, 0);
+
 // gst page
 eq("gst add", C.gst(250, "add").incGst, 275);
 eq("gst remove", C.gst(99, "remove").gst, 9);
